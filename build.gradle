@@ -2,6 +2,11 @@ plugins {
     id 'com.android.application' version '8.5.2'
 }
 
+// Les fichiers .java sont à la racine du dépôt, mais le dossier build/ s'y trouve aussi :
+// Gradle refuse que la racine serve de dossier source. On copie donc les .java
+// dans build/src-java et on compile depuis cette copie.
+def javaCopy = layout.buildDirectory.dir('src-java').get().asFile
+
 android {
     namespace 'com.sossou.anglais'
     compileSdk 34
@@ -22,8 +27,7 @@ android {
     sourceSets {
         main {
             manifest.srcFile 'AndroidManifest.xml'
-            java.srcDirs = ['.']
-            java.filter.include('*.java')
+            java.srcDirs = [javaCopy]
             res.srcDirs = ['res']
         }
     }
@@ -37,6 +41,19 @@ android {
             minifyEnabled false
         }
     }
+}
+
+def rootJavaFiles = projectDir.listFiles().findAll { it.isFile() && it.name.endsWith('.java') }
+
+tasks.register('syncJava', Sync) {
+    from(files(rootJavaFiles))
+    into(javaCopy)
+}
+
+tasks.matching {
+    it.name.endsWith('JavaWithJavac') || it.name.startsWith('lint') || it.name == 'preBuild'
+}.configureEach {
+    dependsOn 'syncJava'
 }
 
 tasks.withType(JavaCompile).configureEach {
