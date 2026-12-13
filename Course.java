@@ -70,6 +70,41 @@ public class Course {
         INTRO.put("Ouvrir le discours", "Un bon discours commence par saluer l'assemblée : Ladies and gentlemen, Dear members. Annoncez ensuite le sujet et le plan. Parlez lentement et souriez.");
         INTRO.put("Développer ses idées", "Structurez vos idées avec First, Second, Third. Ces mots guident les membres. Insistez sur un point important avec I would like to stress.");
         INTRO.put("Conclure et répondre aux questions", "Terminez avec To sum up, remerciez avec Thank you for your attention, puis invitez les questions. Si besoin, dites Could you please repeat your question.");
+        INTRO.put("Organes et parties du corps", "Voici les organes principaux. Attention à la prononciation : heart se dit « hart », liver « li-veur », kidney « kid-ni », muscle « meu-sseul » : le c ne se prononce pas.");
+        INTRO.put("Systèmes du corps", "Les grands systèmes du corps et les constantes que le soignant mesure : tension, rythme du cœur, glycémie, température. Le mot system se dit « sis-teum ».");
+        INTRO.put("Les symptômes", "Les signes que décrit le patient. Cough se dit « kof », headache « hèdèïk », nausea « no-zi-a », fatigue « fa-tig ».");
+        INTRO.put("Maladies courantes", "Les maladies que l'on rencontre le plus souvent. Malaria se dit « ma-lè-ria », diabetes « daï-a-bi-tiz », asthma « az-ma », pneumonia « niou-mô-nia » : le p ne se prononce pas.");
+        INTRO.put("Interroger le patient", "Les questions du soignant. Pour demander si le patient a un symptôme, on dit Do you have. Pour la durée, on dit How long have you had.");
+        INTRO.put("Examens et diagnostic", "Le vocabulaire de la consultation. Diagnosis se dit « daï-ag-nô-sis ». X-ray s'écrit avec un X mais se dit « èks-rèï ».");
+        INTRO.put("Phrases du médecin", "Ce que dit le médecin pendant l'examen. Ces phrases sont courtes et polies : apprenez-les par cœur.");
+        INTRO.put("Urgences et premiers secours", "En urgence, il faut parler vite et clairement. Emergency se dit « i-meur-djen-si », ambulance « am-biou-lanss ».");
+        INTRO.put("Personnel et services", "Les métiers et les services de l'hôpital. Surgeon se dit « seur-djeune », midwife « mid-ouaïf », theatre « thi-a-teur » avec le son TH.");
+        INTRO.put("Soins et actes médicaux", "Les actes de soin. Anesthesia se dit « a-nès-thi-zia », stitches « sti-tchiz ».");
+        INTRO.put("Au chevet du patient", "Les phrases utiles dans le service. Pour annoncer un horaire, on dit scheduled for, qui veut dire prévu pour.");
+        INTRO.put("Formes des médicaments", "Les formes pharmaceutiques. Capsule se dit « kap-sioul », ointment « oïnt-mènt », suppository « seu-pozi-teuri ».");
+        INTRO.put("Classes de médicaments", "Les grandes familles de médicaments. Antibiotic se dit « an-ti-baï-o-tik », avec l'accent sur le o.");
+        INTRO.put("Posologie et conseils", "Les consignes écrites sur les boîtes et dites au comptoir. En santé, la précision est vitale : écoutez chaque phrase avec soin. Twice se dit « touaïss ».");
+        INTRO.put("Effets et précautions", "Les mises en garde. Expiry se dit « ik-spaï-ri », allergic « a-leur-djik », ingredient « in-gri-di-eunt ».");
+        INTRO.put("Au comptoir", "Le dialogue au comptoir. Prescription se dit « pris-krip-cheune ». Commencez toujours par un salut poli.");
+        INTRO.put("Stock et gestion", "Gérer une pharmacie, c'est gérer un stock. Supplier se dit « seu-plaï-eur », wholesaler « hôl-sèï-leur », inventory « in-vèn-to-ri ».");
+        INTRO.put("Réglementation pharmaceutique", "Le cadre légal de la pharmacie. Counterfeit se dit « kaoun-teur-fit ». Une autorisation de mise sur le marché se dit marketing authorization.");
+        INTRO.put("Prévention et campagnes", "Les mots de la santé publique. Epidemic se dit « è-pi-dè-mik », hygiene « haï-djine », mosquito « mos-ki-tô ».");
+        INTRO.put("Statistiques de santé", "Les chiffres du secteur de la santé. Mortality se dit « mor-ta-li-ti », survey « seur-vèï », statistics « sta-tis-tiks ».");
+        INTRO.put("Institutions et fonctions", "Les institutions et les titres. Mayor se dit « mèïeur », government « gueu-veurn-mènt », parliament « par-leu-mènt ».");
+        INTRO.put("Documents administratifs", "Les papiers de l'administration. Certificate se dit « seur-ti-fi-kètt », signature « sig-na-tcheur ».");
+        INTRO.put("Au guichet", "Les échanges au guichet d'une administration. Parlez calmement et poliment. Application se dit « a-pli-kèï-cheune ».");
+        INTRO.put("Direction et gouvernance", "Le vocabulaire de l'administrateur. Chief se dit « tchif », executive « ig-zèk-iou-tiv », shareholder « chère-hôl-deur ».");
+        INTRO.put("Réunions et décisions", "Diriger une réunion en anglais. Agenda se dit « a-djen-da », unanimously « iou-na-ni-meuss-li », quorum « kouo-reum ».");
+        INTRO.put("Ressources humaines", "La gestion du personnel. Employee se dit « èm-ploï-i », salary « sa-la-ri », resignation « rè-zig-nèï-cheune ».");
+        INTRO.put("Termes financiers", "Les mots de la comptabilité. Revenue se dit « rèv-niou », liability « laï-a-bi-li-ti », asset « a-sèt ».");
+        INTRO.put("Banque et paiement", "Parler d'argent et de paiement. Transfer se dit « trans-feur », outstanding « aout-stan-ding ».");
+        INTRO.put("Audit et contrôle", "Le contrôle des comptes. Auditor se dit « o-di-teur », fraud « frod », compliance « kom-plaï-anss ».");
+        INTRO.put("Acteurs de la justice", "Les personnes que l'on rencontre au tribunal. Judge se dit « djeudj », lawyer « lo-yeur », witness « ouit-nèss », plaintiff « plèïn-tif ».");
+        INTRO.put("Procédure et jugement", "Le déroulement d'un procès. Evidence se dit « è-vi-dènss », verdict « veur-dikt », acquittal « a-kwi-teul ».");
+        INTRO.put("Phrases d'audience", "Les phrases entendues dans une salle d'audience. Guilty se dit « guil-ti », honor « o-neur » : le h est muet.");
+        INTRO.put("Contrats et propriété", "Le vocabulaire des contrats. Clause se dit « kloz », breach « britch », lease « liss », notary « nô-ta-ri ».");
+        INTRO.put("Droits et obligations", "Droits, devoirs et sanctions. Legal se dit « li-gueul », penalty « pè-neul-ti », compensation « kom-pèn-sèï-cheune ».");
+        INTRO.put("Droit de la santé", "Là où la médecine rejoint le droit. Consent se dit « keun-sènt », confidentiality « kon-fi-dèn-chi-a-li-ti », malpractice « mal-prak-tiss ».");
     }
 
     static Notion n(String title, String data) {
@@ -93,14 +128,10 @@ public class Course {
     }
 
     static final String PLAN =
-            "MOIS 1 — Les bases\nChapitres 1 à 4 : alphabet, sons difficiles, salutations, nombres.\n\n"
-            + "MOIS 2 — Se présenter et les phrases simples\nChapitres 5 à 7 : se présenter, famille, verbes de base.\n\n"
-            + "MOIS 3 — Vie quotidienne\nChapitres 8 et 9 : nourriture, jours, mois, heure.\n\n"
-            + "MOIS 4 — Se débrouiller\nChapitre 10 : demander son chemin, acheter, demander de l'aide.\n\n"
-            + "MOIS 5 — Discuter\nChapitre 11 : parler de soi, du travail, des loisirs.\n\n"
-            + "MOIS 6 — Parler avec assurance\nChapitre 12 : donner son avis, argumenter + révision de tous les chapitres.\n\n"
-            + "MOIS 7 à 9 — Approfondissement\nChapitres 13 à 19 : administrations, lettres officielles, santé et médicaments, pharmacie et prix, rédaction de rapports, rapport sur les médicaments, discours devant les membres.\n\n"
-            + "Conseil : 20 à 30 minutes par jour, avec le rappel du soir. Chaque interrogation et chaque examen comptent 10 questions orales, notées sur 20 : il faut 18/20 pour continuer.";
+            "COURS DE BASE — Chapitres 1 à 12 : alphabet, sons difficiles, salutations, nombres, se présenter, famille, verbes, nourriture, temps, vie quotidienne, conversation, discussion.\n\n"
+            + "MÉDECINE ET PHARMACIE — Chapitres 13 à 21 : corps humain, symptômes et maladies, consultation et urgences, hôpital, médicaments, pharmacie, santé publique, santé et médicaments, pharmacie et prix.\n\n"
+            + "ADMINISTRATION, DROIT ET COMMUNICATION — Chapitres 22 à 31 : administrations, administration publique, direction d'organisation, finances, justice, contrats et droit de la santé, lettres officielles, rapports, rapport sur les médicaments, discours devant les membres.\n\n"
+            + "Conseil : 20 à 30 minutes par jour. Chaque interrogation et chaque examen comptent 10 questions orales, notées sur 20 : il faut 18/20 pour continuer.";
 
     static List<Chapter> list() {
         List<Chapter> l = new ArrayList<Chapter>();
@@ -156,14 +187,39 @@ public class Course {
                 n("Exprimer son opinion", "In my opinion, it is a good idea=À mon avis, c'est une bonne idée|I agree with you=Je suis d'accord avec vous|I do not agree=Je ne suis pas d'accord|That is a good point=C'est un bon point|What do you think about it?=Qu'en pensez-vous ?"),
                 n("Argumenter", "Let me explain=Laissez-moi expliquer|For example=Par exemple|On the other hand=D'un autre côté|It depends on the situation=Ça dépend de la situation|Could you give me more details?=Pouvez-vous me donner plus de détails ?|I will do my best=Je ferai de mon mieux")));
 
-        l.add(ch("Approfondissement : les administrations", "Se tenir et parler correctement dans une administration",
-                n("Accueil et rendez-vous", "Good morning, I have an appointment=Bonjour, j'ai un rendez-vous|I would like to speak to the director, please=Je voudrais parler au directeur, s'il vous plaît|Could you tell me where the reception is?=Pourriez-vous m'indiquer où est l'accueil ?|My appointment is at ten o'clock=Mon rendez-vous est à dix heures|I am sorry to be late=Je suis désolé d'être en retard|Please take a seat=Veuillez vous asseoir|Thank you for your time=Merci pour votre temps"),
-                n("Documents et formulaires", "Here is my identity card=Voici ma carte d'identité|I need to fill in this form=Je dois remplir ce formulaire|Where do I sign?=Où dois-je signer ?|Could I have a copy, please?=Puis-je avoir une copie, s'il vous plaît ?|This document is missing=Ce document est manquant|How long will the process take?=Combien de temps la procédure va-t-elle durer ?|Please send me a written confirmation=Veuillez m'envoyer une confirmation écrite"),
-                n("Attitude et politesse formelle", "May I ask a question?=Puis-je poser une question ?|Would you mind repeating that?=Pourriez-vous répéter cela ?|I understand your position=Je comprends votre position|With all due respect, sir=Avec tout le respect que je vous dois, monsieur|I appreciate your help=J'apprécie votre aide|I will follow the procedure=Je suivrai la procédure")));
+        l.add(ch("Le corps humain", "Nommer les organes et les systèmes du corps",
+                n("Organes et parties du corps", "Heart=Cœur|Lung=Poumon|Liver=Foie|Kidney=Rein|Stomach=Estomac|Brain=Cerveau|Bone=Os|Muscle=Muscle|Skin=Peau|Blood=Sang|Throat=Gorge"),
+                n("Systèmes du corps", "Respiratory system=Appareil respiratoire|Digestive system=Appareil digestif|Nervous system=Système nerveux|Immune system=Système immunitaire|Circulatory system=Appareil circulatoire|Blood pressure=Tension artérielle|Heart rate=Fréquence cardiaque|Blood sugar=Glycémie|Body temperature=Température corporelle")));
 
-        l.add(ch("Approfondissement : lettres et courriels officiels", "Écrire une lettre ou un courriel formel",
-                n("Début et fin d'une lettre", "Dear Sir or Madam=Monsieur, Madame|I am writing to request information=Je vous écris pour demander des informations|I am writing to inform you=Je vous écris pour vous informer|Please find attached the document=Veuillez trouver ci-joint le document|I look forward to your reply=J'attends votre réponse avec impatience|Yours faithfully=Veuillez agréer mes salutations (nom inconnu)|Yours sincerely=Cordialement (nom connu)"),
-                n("Demandes formelles", "I would be grateful if you could help me=Je vous serais reconnaissant de bien vouloir m'aider|Could you send me the price list?=Pourriez-vous m'envoyer la liste des prix ?|I would like to request a meeting=Je souhaite demander un rendez-vous|Please let me know if you need more information=Dites-moi si vous avez besoin de plus d'informations|Thank you in advance for your cooperation=Merci d'avance pour votre collaboration|I apologize for the inconvenience=Je m'excuse pour le désagrément")));
+        l.add(ch("Symptômes et maladies", "Décrire un symptôme et nommer les maladies courantes",
+                n("Les symptômes", "Fever=Fièvre|Cough=Toux|Headache=Mal de tête|Nausea=Nausée|Vomiting=Vomissements|Diarrhea=Diarrhée|Fatigue=Fatigue|Dizziness=Vertiges|Chest pain=Douleur thoracique|Shortness of breath=Essoufflement|Rash=Éruption cutanée"),
+                n("Maladies courantes", "Malaria=Paludisme|Typhoid fever=Fièvre typhoïde|Tuberculosis=Tuberculose|Diabetes=Diabète|Hypertension=Hypertension|Asthma=Asthme|Pneumonia=Pneumonie|Cholera=Choléra|Anemia=Anémie|Infection=Infection|HIV=VIH"),
+                n("Interroger le patient", "Where does it hurt?=Où avez-vous mal ?|How long have you had this pain?=Depuis combien de temps avez-vous cette douleur ?|Is the pain constant or occasional?=La douleur est-elle constante ou occasionnelle ?|Do you have any allergies?=Avez-vous des allergies ?|Are you taking any medication?=Prenez-vous des médicaments ?|Have you had a fever?=Avez-vous eu de la fièvre ?|Are you pregnant?=Êtes-vous enceinte ?")));
+
+        l.add(ch("Consultation, diagnostic et urgences", "Conduire une consultation et réagir en urgence",
+                n("Examens et diagnostic", "Physical examination=Examen physique|Diagnosis=Diagnostic|Blood test=Analyse de sang|X-ray=Radiographie|Ultrasound=Échographie|Medical history=Antécédents médicaux|Referral=Orientation vers un spécialiste|Follow-up visit=Consultation de suivi|Test results=Résultats d'examen"),
+                n("Phrases du médecin", "Please take a deep breath=Respirez profondément, s'il vous plaît|Open your mouth, please=Ouvrez la bouche, s'il vous plaît|I will check your blood pressure=Je vais prendre votre tension|You need to have a blood test=Vous devez faire une analyse de sang|The test results are normal=Les résultats sont normaux|You need to rest for three days=Vous devez vous reposer pendant trois jours|I will refer you to a specialist=Je vais vous orienter vers un spécialiste"),
+                n("Urgences et premiers secours", "Emergency=Urgence|Ambulance=Ambulance|First aid=Premiers secours|Cardiac arrest=Arrêt cardiaque|Severe bleeding=Hémorragie grave|Call an ambulance, please=Appelez une ambulance, s'il vous plaît|The patient is unconscious=Le patient est inconscient|Stay calm=Restez calme|Is he breathing?=Respire-t-il ?")));
+
+        l.add(ch("Hôpital et soins", "Connaître les métiers, les services et les actes de soin",
+                n("Personnel et services", "Doctor=Médecin|Nurse=Infirmier|Surgeon=Chirurgien|Midwife=Sage-femme|Pharmacist=Pharmacien|Ward=Service d'hospitalisation|Operating theatre=Bloc opératoire|Intensive care unit=Service de réanimation|Outpatient=Patient externe|Inpatient=Patient hospitalisé"),
+                n("Soins et actes médicaux", "Surgery=Chirurgie|Injection=Injection|Vaccination=Vaccination|Blood transfusion=Transfusion sanguine|Dressing=Pansement|Stitches=Points de suture|Drip=Perfusion|Anesthesia=Anesthésie|Discharge from hospital=Sortie de l'hôpital|Medical prescription=Prescription médicale"),
+                n("Au chevet du patient", "How are you feeling today?=Comment vous sentez-vous aujourd'hui ?|The doctor will see you now=Le médecin va vous recevoir|You will be discharged tomorrow=Vous sortirez demain|Please lie down on the bed=Veuillez vous allonger sur le lit|Your operation is scheduled for Monday=Votre opération est prévue lundi|Visiting hours start at four o'clock=Les heures de visite commencent à seize heures|Do not eat or drink before the operation=Ne mangez ni ne buvez avant l'opération")));
+
+        l.add(ch("Pharmacie : les médicaments", "Maîtriser les formes, les classes, la posologie et les précautions",
+                n("Formes des médicaments", "Tablet=Comprimé|Capsule=Gélule|Syrup=Sirop|Ointment=Pommade|Cream=Crème|Eye drops=Collyre|Suppository=Suppositoire|Injection solution=Solution injectable|Inhaler=Inhalateur|Powder=Poudre"),
+                n("Classes de médicaments", "Painkiller=Antidouleur|Antibiotic=Antibiotique|Antimalarial=Antipaludique|Anti-inflammatory=Anti-inflammatoire|Antihistamine=Antihistaminique|Antacid=Antiacide|Vaccine=Vaccin|Vitamin supplement=Complément vitaminique|Generic medicine=Médicament générique|Antiseptic=Antiseptique"),
+                n("Posologie et conseils", "Take one tablet twice a day=Prenez un comprimé deux fois par jour|Take it after meals=Prenez-le après les repas|Do not exceed the recommended dose=Ne dépassez pas la dose recommandée|Shake the bottle before use=Agitez le flacon avant l'emploi|Store in a cool, dry place=Conservez dans un endroit frais et sec|Keep out of reach of children=Tenir hors de portée des enfants|Complete the full course of treatment=Terminez le traitement complet|Read the leaflet carefully=Lisez attentivement la notice"),
+                n("Effets et précautions", "Side effects=Effets secondaires|Contraindication=Contre-indication|Allergic reaction=Réaction allergique|Expiry date=Date de péremption|Overdose=Surdosage|Drug interaction=Interaction médicamenteuse|Dosage=Posologie|Active ingredient=Principe actif|Storage conditions=Conditions de conservation")));
+
+        l.add(ch("Pharmacie : comptoir, stock et réglementation", "Servir un client, gérer le stock, respecter la loi",
+                n("Au comptoir", "Do you have a prescription?=Avez-vous une ordonnance ?|This medicine is available without a prescription=Ce médicament est disponible sans ordonnance|I recommend this generic medicine=Je vous recommande ce médicament générique|Is there a cheaper alternative?=Existe-t-il une alternative moins chère ?|How much does it cost?=Combien coûte-t-il ?|Do you accept health insurance?=Acceptez-vous l'assurance maladie ?|Take it with a glass of water=Prenez-le avec un verre d'eau"),
+                n("Stock et gestion", "Stock=Stock|Out of stock=En rupture de stock|Supplier=Fournisseur|Wholesaler=Grossiste|Delivery=Livraison|Invoice=Facture|Inventory=Inventaire|Price list=Liste des prix|Cold chain=Chaîne du froid|Order form=Bon de commande"),
+                n("Réglementation pharmaceutique", "Pharmacy license=Licence de pharmacie|Controlled substance=Substance contrôlée|Counterfeit medicine=Médicament contrefait|Drug regulation=Réglementation des médicaments|Quality control=Contrôle qualité|Marketing authorization=Autorisation de mise sur le marché|Adverse reaction report=Déclaration d'effet indésirable|Pharmacist in charge=Pharmacien responsable|Prescription only=Sur ordonnance uniquement")));
+
+        l.add(ch("Santé publique", "Parler de prévention, d'épidémies et de statistiques de santé",
+                n("Prévention et campagnes", "Public health=Santé publique|Prevention=Prévention|Epidemic=Épidémie|Outbreak=Flambée épidémique|Vaccination campaign=Campagne de vaccination|Hygiene=Hygiène|Clean water=Eau potable|Mosquito net=Moustiquaire|Health center=Centre de santé|Awareness campaign=Campagne de sensibilisation"),
+                n("Statistiques de santé", "Mortality rate=Taux de mortalité|Birth rate=Taux de natalité|Life expectancy=Espérance de vie|Prevalence=Prévalence|Risk factor=Facteur de risque|Survey=Enquête|Statistics=Statistiques|Population=Population|Health indicator=Indicateur de santé")));
 
         l.add(ch("Approfondissement : santé et médicaments", "Parler de santé, de symptômes et de traitements",
                 n("Chez le médecin", "I have a headache=J'ai mal à la tête|I have a fever=J'ai de la fièvre|I feel dizzy=J'ai des vertiges|Where does it hurt?=Où avez-vous mal ?|How long have you had these symptoms?=Depuis combien de temps avez-vous ces symptômes ?|I need a medical certificate=J'ai besoin d'un certificat médical|The doctor will see you now=Le médecin va vous recevoir maintenant"),
@@ -174,6 +230,40 @@ public class Course {
                 n("Demander un médicament", "Good morning, I need some medicine=Bonjour, j'ai besoin d'un médicament|Do you have this medicine in stock?=Avez-vous ce médicament en stock ?|Here is my prescription=Voici mon ordonnance|Can I buy it without a prescription?=Puis-je l'acheter sans ordonnance ?|Is there a generic version?=Existe-t-il une version générique ?|What do you recommend for a cough?=Que recommandez-vous contre la toux ?|How should I take it?=Comment dois-je le prendre ?"),
                 n("Les prix des médicaments", "How much is this medicine?=Combien coûte ce médicament ?|It costs five thousand francs=Il coûte cinq mille francs|Is there a cheaper alternative?=Existe-t-il une alternative moins chère ?|The generic is cheaper than the brand=Le générique est moins cher que la marque|Does insurance cover this medicine?=L'assurance couvre-t-elle ce médicament ?|The price has increased this year=Le prix a augmenté cette année|Can I pay by mobile money?=Puis-je payer par mobile money ?|Do you offer a discount?=Faites-vous une réduction ?"),
                 n("Comparer les pharmacies", "This pharmacy is cheaper than that one=Cette pharmacie est moins chère que celle-là|Is there a night pharmacy nearby?=Y a-t-il une pharmacie de garde à proximité ?|The pharmacy opens at eight o'clock=La pharmacie ouvre à huit heures|The pharmacist will explain the treatment=Le pharmacien expliquera le traitement|Prices vary from one pharmacy to another=Les prix varient d'une pharmacie à l'autre|The medicine is out of stock=Le médicament est en rupture de stock")));
+
+        l.add(ch("Approfondissement : les administrations", "Se tenir et parler correctement dans une administration",
+                n("Accueil et rendez-vous", "Good morning, I have an appointment=Bonjour, j'ai un rendez-vous|I would like to speak to the director, please=Je voudrais parler au directeur, s'il vous plaît|Could you tell me where the reception is?=Pourriez-vous m'indiquer où est l'accueil ?|My appointment is at ten o'clock=Mon rendez-vous est à dix heures|I am sorry to be late=Je suis désolé d'être en retard|Please take a seat=Veuillez vous asseoir|Thank you for your time=Merci pour votre temps"),
+                n("Documents et formulaires", "Here is my identity card=Voici ma carte d'identité|I need to fill in this form=Je dois remplir ce formulaire|Where do I sign?=Où dois-je signer ?|Could I have a copy, please?=Puis-je avoir une copie, s'il vous plaît ?|This document is missing=Ce document est manquant|How long will the process take?=Combien de temps la procédure va-t-elle durer ?|Please send me a written confirmation=Veuillez m'envoyer une confirmation écrite"),
+                n("Attitude et politesse formelle", "May I ask a question?=Puis-je poser une question ?|Would you mind repeating that?=Pourriez-vous répéter cela ?|I understand your position=Je comprends votre position|With all due respect, sir=Avec tout le respect que je vous dois, monsieur|I appreciate your help=J'apprécie votre aide|I will follow the procedure=Je suivrai la procédure")));
+
+        l.add(ch("Administration publique", "Se repérer dans les institutions et les démarches",
+                n("Institutions et fonctions", "Ministry=Ministère|Minister=Ministre|Prefect=Préfet|Mayor=Maire|Town hall=Mairie|Civil servant=Fonctionnaire|Public service=Service public|Government=Gouvernement|Parliament=Parlement|Department=Direction|Director=Directeur"),
+                n("Documents administratifs", "Identity card=Carte d'identité|Birth certificate=Acte de naissance|Passport=Passeport|Proof of residence=Justificatif de domicile|Application form=Formulaire de demande|Certificate=Certificat|Official stamp=Cachet officiel|Signature=Signature|Official letter=Courrier officiel|Registration=Enregistrement"),
+                n("Au guichet", "Which documents do I need?=De quels documents ai-je besoin ?|Where do I submit the application?=Où dois-je déposer la demande ?|How long will it take?=Combien de temps cela prendra-t-il ?|Please fill in this form=Veuillez remplir ce formulaire|Your file is incomplete=Votre dossier est incomplet|Please come back tomorrow=Veuillez revenir demain|Your application has been approved=Votre demande a été approuvée|Your application has been rejected=Votre demande a été rejetée")));
+
+        l.add(ch("Direction et gestion d'organisation", "Diriger une réunion et administrer une structure",
+                n("Direction et gouvernance", "Board of directors=Conseil d'administration|Chief executive officer=Directeur général|Manager=Responsable|Shareholder=Actionnaire|Stakeholder=Partie prenante|Strategy=Stratégie|Budget=Budget|Audit=Audit|Annual report=Rapport annuel|Policy=Politique générale|Meeting minutes=Procès-verbal"),
+                n("Réunions et décisions", "The meeting is called to order=La séance est ouverte|Let us move to the next item on the agenda=Passons au point suivant de l'ordre du jour|I propose that we vote=Je propose que nous votions|The motion is adopted=La motion est adoptée|The decision was taken unanimously=La décision a été prise à l'unanimité|The meeting is adjourned=La séance est levée|Do we have a quorum?=Avons-nous le quorum ?"),
+                n("Ressources humaines", "Employee=Employé|Employer=Employeur|Recruitment=Recrutement|Job contract=Contrat de travail|Salary=Salaire|Annual leave=Congé annuel|Resignation=Démission|Dismissal=Licenciement|Training=Formation|Performance review=Évaluation des performances")));
+
+        l.add(ch("Finances et comptabilité", "Comprendre les comptes, les paiements et les contrôles",
+                n("Termes financiers", "Revenue=Chiffre d'affaires|Profit=Bénéfice|Loss=Perte|Expense=Dépense|Asset=Actif|Liability=Passif|Tax=Impôt|Balance sheet=Bilan|Receipt=Reçu|Loan=Prêt|Interest rate=Taux d'intérêt"),
+                n("Banque et paiement", "Bank account=Compte bancaire|Bank transfer=Virement bancaire|Cash=Espèces|Payment deadline=Date limite de paiement|Outstanding balance=Solde impayé|Please settle the invoice=Veuillez régler la facture|The payment has been received=Le paiement a été reçu|The budget has been approved=Le budget a été approuvé"),
+                n("Audit et contrôle", "Auditor=Commissaire aux comptes|Financial statement=État financier|Accounting period=Exercice comptable|Tax return=Déclaration d'impôts|Fraud=Fraude|Compliance=Conformité|Internal control=Contrôle interne|Cost=Coût")));
+
+        l.add(ch("Le droit : justice et tribunaux", "Nommer les acteurs, la procédure et les phrases d'audience",
+                n("Acteurs de la justice", "Law=Loi|Court=Tribunal|Judge=Juge|Lawyer=Avocat|Prosecutor=Procureur|Witness=Témoin|Defendant=Accusé|Plaintiff=Plaignant|Jury=Jury|Clerk of court=Greffier|Bailiff=Huissier"),
+                n("Procédure et jugement", "Trial=Procès|Verdict=Verdict|Sentence=Peine|Appeal=Appel|Evidence=Preuve|Testimony=Témoignage|Hearing=Audience|Charge=Inculpation|Bail=Liberté sous caution|Acquittal=Acquittement|Conviction=Condamnation"),
+                n("Phrases d'audience", "The court is now in session=L'audience est ouverte|Do you swear to tell the truth?=Jurez-vous de dire la vérité ?|How do you plead, guilty or not guilty?=Plaidez-vous coupable ou non coupable ?|The defendant is innocent until proven guilty=L'accusé est présumé innocent|I would like to consult a lawyer=Je voudrais consulter un avocat|You have the right to remain silent=Vous avez le droit de garder le silence|Objection, Your Honor=Objection, Votre Honneur")));
+
+        l.add(ch("Droit civil, contrats et droit de la santé", "Lire un contrat et connaître les droits du patient",
+                n("Contrats et propriété", "Contract=Contrat|Clause=Clause|Agreement=Accord|Party=Partie|Legal liability=Responsabilité juridique|Damages=Dommages et intérêts|Breach of contract=Rupture de contrat|Property=Propriété|Inheritance=Héritage|Notary=Notaire|Lease=Bail"),
+                n("Droits et obligations", "Right=Droit|Duty=Devoir|Obligation=Obligation|Legal=Légal|Illegal=Illégal|Regulation=Règlement|Penalty=Sanction|Fine=Amende|Permit=Permis|Authorization=Autorisation|Compensation=Indemnisation"),
+                n("Droit de la santé", "Patient rights=Droits du patient|Informed consent=Consentement éclairé|Medical confidentiality=Secret médical|Medical record=Dossier médical|Malpractice=Faute médicale|Medical certificate=Certificat médical|Health insurance=Assurance maladie|Medical ethics=Éthique médicale|Professional secrecy=Secret professionnel")));
+
+        l.add(ch("Approfondissement : lettres et courriels officiels", "Écrire une lettre ou un courriel formel",
+                n("Début et fin d'une lettre", "Dear Sir or Madam=Monsieur, Madame|I am writing to request information=Je vous écris pour demander des informations|I am writing to inform you=Je vous écris pour vous informer|Please find attached the document=Veuillez trouver ci-joint le document|I look forward to your reply=J'attends votre réponse avec impatience|Yours faithfully=Veuillez agréer mes salutations (nom inconnu)|Yours sincerely=Cordialement (nom connu)"),
+                n("Demandes formelles", "I would be grateful if you could help me=Je vous serais reconnaissant de bien vouloir m'aider|Could you send me the price list?=Pourriez-vous m'envoyer la liste des prix ?|I would like to request a meeting=Je souhaite demander un rendez-vous|Please let me know if you need more information=Dites-moi si vous avez besoin de plus d'informations|Thank you in advance for your cooperation=Merci d'avance pour votre collaboration|I apologize for the inconvenience=Je m'excuse pour le désagrément")));
 
         l.add(ch("Approfondissement : rédiger un rapport", "Structurer et écrire un rapport en anglais",
                 n("Structure d'un rapport", "Title=Titre|Summary=Résumé|Introduction=Introduction|Findings=Résultats|Conclusion=Conclusion|Recommendations=Recommandations|Appendix=Annexe|Table of contents=Sommaire"),
@@ -193,8 +283,11 @@ public class Course {
         return l;
     }
 
-    static final String[] ICONS = {"🔤", "🗣️", "👋", "🔢", "🙋", "👪", "📝", "🍽️", "🕒", "🧭", "💬", "🎓",
-            "🏛️", "✉️", "🩺", "💊", "📄", "📊", "🎤"};
+    static final String[] ICONS = {"🔤", "🗣️", "👋", "🔢", "🙋", "👪", "📝", "🍽️", "🕒", "🧭", "💬", "🎓", "🫀", "🤒", "🩺", "🏥", "💊", "🧾", "🌍", "🩺", "💊", "🏛️", "📋", "💼", "📊", "⚖️", "📜", "✉️", "📄", "💊", "🎤"};
+
+    // sections de l'écran d'accueil : début de chaque section (la dernière valeur = nombre de chapitres)
+    static final int[] SECTION = {0, 12, 21, 31};
+    static final String[] SECTION_NAMES = {"📘 Cours de base : salutations, nombres, phrases", "🩺 Médecine et pharmacie", "🏛️ Administration, droit et communication"};
 
     // nombre de chapitres du cours de base ; les suivants forment l'Approfondissement
     static final int CORE = 12;

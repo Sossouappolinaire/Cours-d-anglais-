@@ -64,6 +64,9 @@ public class Check {
     // deux mots « assez proches » : accent, prononciation approximative ou petite erreur de la reconnaissance
     static boolean close(String w, String x) {
         if (w.equals(x) || stem(w).equals(stem(x))) return true;
+        // le « h » du début n'est pas prononcé par beaucoup de francophones (hi / i, hello / ello)
+        if (w.startsWith("h") && w.length() > 1 && w.substring(1).equals(x)) return true;
+        if (x.startsWith("h") && x.length() > 1 && x.substring(1).equals(w)) return true;
         int n = Math.max(w.length(), x.length());
         int tol = n >= 8 ? 2 : n >= 4 ? 1 : 0;
         if (n == 3 && w.charAt(0) == x.charAt(0) && w.length() == x.length()) tol = 1;

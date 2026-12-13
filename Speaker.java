@@ -240,6 +240,7 @@ public class Speaker {
         gotRange = false;
     }
 
+    // voix qui parle anglais : lit le cours (réglage « Voix du cours »)
     public void speakEn(String text, boolean slow, Runnable done) {
         speakEn(text, slow, done, null);
     }
@@ -278,7 +279,7 @@ public class Speaker {
                 if (male) pitch = match == 2 ? 0.95f : match == 1 ? 0.88f : 0.7f;
                 else pitch = match == 2 ? 1.0f : match == 1 ? 1.05f : 1.3f;
                 if (child) pitch *= 1.3f;
-                float rate = Math.max(0.3f, Math.min(2.5f, (slow ? 0.55f : 0.85f) * Prefs.speed(ctx)));
+                float rate = Math.max(0.01f, Math.min(2.5f, (slow ? 0.55f : 0.85f) * Prefs.speed(ctx)));
                 tts.setPitch(pitch);
                 tts.setSpeechRate(rate);
                 String id = "u" + (n++);
@@ -298,15 +299,16 @@ public class Speaker {
             @Override
             public void run() {
                 tts.stop();
-                int v = Prefs.voice(ctx);
+                int v = Prefs.voiceFr(ctx);
                 boolean male = v == 0 || v == 1 || v == 4;
                 checkLang(tts.setLanguage(Locale.FRENCH));
                 Voice vo = pick("fr", male, false);
                 if (vo != null && match >= 1) tts.setVoice(vo);
+                exact = vo != null && match == 2;
                 float pitch = (male && match < 2) ? 0.8f : 1.0f;
                 if (v == 1 || v == 3) pitch *= 1.25f;
                 tts.setPitch(pitch);
-                float frRate = Math.max(0.3f, Math.min(2.5f, 0.95f * Prefs.speed(ctx)));
+                float frRate = Math.max(0.01f, Math.min(2.5f, 0.95f * Prefs.speed(ctx)));
                 tts.setSpeechRate(frRate);
                 String id = "u" + (n++);
                 begin(text, frRate, hl, id);

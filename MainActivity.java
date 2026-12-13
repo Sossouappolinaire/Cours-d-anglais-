@@ -172,9 +172,9 @@ public class MainActivity extends Activity {
         List<Course.Chapter> chs = Course.list();
         String q = query.toLowerCase(Locale.ROOT).trim();
         boolean any = false;
-        for (int sec = 0; sec < 2; sec++) {
-            int from = sec == 0 ? 0 : Course.CORE;
-            int to = sec == 0 ? Math.min(Course.CORE, chs.size()) : chs.size();
+        for (int sec = 0; sec < Course.SECTION_NAMES.length; sec++) {
+            int from = Course.SECTION[sec];
+            int to = Math.min(Course.SECTION[sec + 1], chs.size());
             List<Integer> idx = new ArrayList<Integer>();
             for (int i = from; i < to; i++) {
                 Course.Chapter c = chs.get(i);
@@ -182,7 +182,7 @@ public class MainActivity extends Activity {
             }
             if (idx.isEmpty()) continue;
             any = true;
-            grid.addView(Ui.text(this, sec == 0 ? "📘 Cours de base" : "🎓 Approfondissement : rapports, administration, médecine", 17, Ui.DARK, true));
+            grid.addView(Ui.text(this, Course.SECTION_NAMES[sec], 17, Ui.DARK, true));
             for (int k = 0; k < idx.size(); k += 2) {
                 LinearLayout row = new LinearLayout(this);
                 row.setOrientation(LinearLayout.HORIZONTAL);
@@ -304,28 +304,78 @@ public class MainActivity extends Activity {
                 .setPositiveButton("OK", null).show();
     }
 
+    // menu : on choisit séparément qui fait le cours (anglais) et qui explique en français
     void chooseVoice() {
-        String[] names = Speaker.VOICE_NAMES;
+        String[] items = {
+                "🇬🇧 Voix du cours (anglais) : " + Speaker.VOICE_NAMES[Prefs.voice(this)],
+                "🇫🇷 Voix d'explication (français) : " + Speaker.VOICE_NAMES[Prefs.voiceFr(this)],
+                "⏱️ Silence avant de valider ma prononciation : " + Prefs.waitSec(this) + " s"};
         new AlertDialog.Builder(this).setTitle("Voix du professeur")
-                .setSingleChoiceItems(names, Prefs.voice(this), new DialogInterface.OnClickListener() {
+                .setItems(items, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
-                        Prefs.setVoice(MainActivity.this, which);
-                        sp.speakEn("Hello! I am your English teacher.", false, null);
+                        if (which == 2) pickWait();
+                        else pickVoice(which == 1);
+                    }
+                }).setPositiveButton("OK", null).show();
+    }
+
+    // temps de silence attendu après que l'utilisateur a parlé, avant que l'appli valide ou refuse
+    void pickWait() {
+        final int[] vals = {3, 5, 8, 10, 15, 20, 30, 45, 60};
+        String[] labels = new String[vals.length];
+        int cur = 0;
+        for (int i = 0; i < vals.length; i++) {
+            labels[i] = vals[i] + " secondes";
+            if (vals[i] <= Prefs.waitSec(this)) cur = i;
+        }
+        new AlertDialog.Builder(this).setTitle("Silence avant de valider")
+                .setSingleChoiceItems(labels, cur, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        Prefs.setWaitSec(MainActivity.this, vals[which]);
+                    }
+                }).setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        chooseVoice();
+                    }
+                }).show();
+    }
+
+    void pickVoice(final boolean french) {
+        String[] names = Speaker.VOICE_NAMES;
+        new AlertDialog.Builder(this)
+                .setTitle(french ? "Voix qui explique en français" : "Voix qui fait le cours en anglais")
+                .setSingleChoiceItems(names, french ? Prefs.voiceFr(this) : Prefs.voice(this), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        if (french) {
+                            Prefs.setVoiceFr(MainActivity.this, which);
+                            sp.speakFr("Bonjour ! Je vais vous expliquer le cours en français.", null);
+                        } else {
+                            Prefs.setVoice(MainActivity.this, which);
+                            sp.speakEn("Hello! I am your English teacher.", false, null);
+                        }
                         final int pick = which;
                         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
                             @Override
                             public void run() {
                                 String m = null;
-                                if (pick >= 4 && !sp.africanFound)
+                                if (!french && pick >= 4 && !sp.africanFound)
                                     m = "Aucune voix à accent africain n'est installée sur ce téléphone.\n\nAppuyez sur « Installer la voix », puis choisissez English (Nigeria) et téléchargez-la. En attendant, l'anglais standard est utilisé.";
-                                else if (pick < 4 && !sp.exact)
-                                    m = (pick <= 1 ? "Aucune voix masculine anglaise" : "Aucune autre voix anglaise") + " n'est installée.\n\nAppuyez sur « Installer la voix », puis téléchargez une voix English.";
+                                else if ((french || pick < 4) && !sp.exact)
+                                    m = (pick == 0 || pick == 1 || pick == 4 ? "Aucune voix masculine " : "Aucune autre voix ") + (french ? "française" : "anglaise") + " n'est installée.\n\nAppuyez sur « Installer la voix », puis téléchargez une voix " + (french ? "French." : "English.");
                                 if (m != null) offerVoiceInstall(m);
                             }
                         }, 600);
                     }
-                }).setPositiveButton("OK", null).show();
+                }).setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        chooseVoice();
+                    }
+                }).show();
     }
 
     // ouvre directement l'écran Google pour télécharger les voix (Android ne permet pas l'installation silencieuse)

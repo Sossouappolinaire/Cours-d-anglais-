@@ -28,23 +28,42 @@ public class Prefs {
         p(c).edit().putInt("voice", v).apply();
     }
 
-    // vitesse de la voix du professeur (1.0 = normale) : lent 0.5 ... rapide 1.7
-    static final float[] SPEEDS = {0.5f, 0.65f, 0.8f, 1.0f, 1.2f, 1.4f, 1.7f};
+    // voix qui explique en français (par défaut : la même que celle du cours)
+    static int voiceFr(Context c) {
+        int v = p(c).getInt("voiceFr", -1);
+        return v < 0 ? voice(c) : v;
+    }
 
-    static int speedIdx(Context c) {
-        return Math.max(0, Math.min(SPEEDS.length - 1, p(c).getInt("speedIdx", 3)));
+    static void setVoiceFr(Context c, int v) {
+        p(c).edit().putInt("voiceFr", v).apply();
+    }
+
+    // vitesse de la voix du professeur en pourcentage : de 1 % (très lent) à 170 % (rapide)
+    static final int SPEED_MIN = 1, SPEED_MAX = 170;
+
+    static int speedPct(Context c) {
+        return Math.max(SPEED_MIN, Math.min(SPEED_MAX, p(c).getInt("speedPct", 100)));
     }
 
     static float speed(Context c) {
-        return SPEEDS[speedIdx(c)];
+        return speedPct(c) / 100f;
     }
 
-    static void setSpeedIdx(Context c, int i) {
-        p(c).edit().putInt("speedIdx", Math.max(0, Math.min(SPEEDS.length - 1, i))).apply();
+    static void setSpeedPct(Context c, int v) {
+        p(c).edit().putInt("speedPct", Math.max(SPEED_MIN, Math.min(SPEED_MAX, v))).apply();
     }
 
     static String speedLabel(Context c) {
-        return Math.round(speed(c) * 100) + " %";
+        return speedPct(c) + " %";
+    }
+
+    // secondes de silence attendues avant de valider ou refuser la prononciation (réglable, 10 par défaut)
+    static int waitSec(Context c) {
+        return Math.max(2, Math.min(60, p(c).getInt("waitSec", 10)));
+    }
+
+    static void setWaitSec(Context c, int v) {
+        p(c).edit().putInt("waitSec", Math.max(2, Math.min(60, v))).apply();
     }
 
     static Set<String> times(Context c) {
@@ -62,6 +81,11 @@ public class Prefs {
     // un chapitre s'ouvre seulement quand l'examen du précédent est validé (18/20)
     static boolean unlocked(Context c, int ch) {
         return ch <= 0 || p(c).getBoolean("pinUnlocked", false) || done(c, ch - 1);
+    }
+
+    // le code déverrouille tout : chapitres, leçons, interrogations et examens
+    static boolean pinUnlocked(Context c) {
+        return p(c).getBoolean("pinUnlocked", false);
     }
 
     // empreinte SHA-256 du code PIN à 6 chiffres (le code n'est pas écrit en clair dans l'appli)

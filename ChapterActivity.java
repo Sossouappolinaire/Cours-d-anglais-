@@ -200,7 +200,7 @@ public class ChapterActivity extends Activity {
         lp.setMargins(0, 0, 0, Ui.dp(this, 10));
         r.setLayoutParams(lp);
         // on ne saute pas d'étape : il faut avoir réussi (18/20) l'interrogation précédente
-        final boolean locked = step > Prefs.maxpos(this, ci);
+        final boolean locked = !Prefs.pinUnlocked(this) && step > Prefs.maxpos(this, ci);
         if (locked) {
             r.setAlpha(0.5f);
             t.setText("🔒 " + title);
