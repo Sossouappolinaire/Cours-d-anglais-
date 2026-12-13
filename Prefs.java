@@ -40,6 +40,16 @@ public class Prefs {
         return p(c).getBoolean("done" + ch, false);
     }
 
+    // un chapitre s'ouvre seulement quand l'examen du précédent est validé (18/20)
+    static boolean unlocked(Context c, int ch) {
+        return ch <= 0 || done(c, ch - 1);
+    }
+
+    static String lockMsg(Context c, int ch) {
+        return "🔒 Chapitre verrouillé. Réussissez d'abord l'examen de fin du chapitre " + ch
+                + " (18/20 minimum) pour passer à celui-ci.";
+    }
+
     static int best(Context c, int ch) {
         return p(c).getInt("best" + ch, -1);
     }

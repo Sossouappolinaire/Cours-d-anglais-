@@ -22,6 +22,11 @@ public class ChapterActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         ci = getIntent().getIntExtra("ch", 0);
+        if (!Prefs.unlocked(this, ci)) {
+            android.widget.Toast.makeText(this, Prefs.lockMsg(this, ci), android.widget.Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
         c = Course.list().get(ci);
         int col = Course.color(ci);
 
@@ -56,7 +61,7 @@ public class ChapterActivity extends Activity {
         sv.addView(content);
         sheet.addView(sv);
 
-        start = Ui.btn(this, "Commencer la leçon", Ui.DARK, new View.OnClickListener() {
+        start = Ui.btn(this, "Commencer la leçon", Ui.ORANGE, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 int tot = Course.totalSteps(c);
@@ -88,7 +93,7 @@ public class ChapterActivity extends Activity {
     TextView chip(String s) {
         TextView t = Ui.text(this, s, 12, Ui.DARK, true);
         t.setPadding(Ui.dp(this, 10), Ui.dp(this, 5), Ui.dp(this, 10), Ui.dp(this, 5));
-        t.setBackground(Ui.shape(this, 0xFFEFEDF7, 14));
+        t.setBackground(Ui.shape(this, 0xFFFFF1A8, 14));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         p.setMargins(0, 0, Ui.dp(this, 8), 0);
         t.setLayoutParams(p);
@@ -96,6 +101,7 @@ public class ChapterActivity extends Activity {
     }
 
     void fill() {
+        if (content == null) return;
         content.removeAllViews();
         int pr = Prefs.progress(this, ci);
         content.addView(Ui.text(this, c.title, 24, Ui.DARK, true));
@@ -125,7 +131,7 @@ public class ChapterActivity extends Activity {
             t.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 8));
             one.addView(t);
             View line = new View(this);
-            line.setBackgroundColor(i == tab ? Ui.DARK : 0xFFE9E8F0);
+            line.setBackgroundColor(i == tab ? Ui.GOLD : 0xFFE9E8F0);
             one.addView(line, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, i == tab ? 3 : 1)));
             one.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -174,10 +180,11 @@ public class ChapterActivity extends Activity {
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
         r.setBackground(Ui.outline(this, Color.WHITE, 0xFFE4E2EE, 18));
-        TextView play = Ui.text(this, "▶", 13, Color.WHITE, true);
+        r.setElevation(Ui.dp(this, 3));
+        TextView play = Ui.text(this, "▶", 13, Ui.DARK, true);
         play.setGravity(Gravity.CENTER);
         play.setPadding(0, 0, 0, 0);
-        play.setBackground(Ui.oval(Ui.DARK));
+        play.setBackground(Ui.oval(Ui.GOLD));
         r.addView(play, new LinearLayout.LayoutParams(Ui.dp(this, 38), Ui.dp(this, 38)));
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -192,9 +199,21 @@ public class ChapterActivity extends Activity {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, 0, 0, Ui.dp(this, 10));
         r.setLayoutParams(lp);
+        // on ne saute pas d'étape : il faut avoir réussi (18/20) l'interrogation précédente
+        final boolean locked = step > Prefs.maxpos(this, ci);
+        if (locked) {
+            r.setAlpha(0.5f);
+            t.setText("🔒 " + title);
+        }
         r.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                if (locked) {
+                    android.widget.Toast.makeText(ChapterActivity.this,
+                            "🔒 Terminez d'abord les leçons et les interrogations précédentes (18/20 minimum).",
+                            android.widget.Toast.LENGTH_LONG).show();
+                    return;
+                }
                 launch(step);
             }
         });

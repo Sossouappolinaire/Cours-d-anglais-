@@ -47,6 +47,8 @@ public class LessonActivity extends Activity {
     final List<Step> steps = new ArrayList<Step>();
     Speaker sp;
     SpeechRecognizer rec;
+    TextView tvEn, tvFr;
+    Speaker.Range hlEn, hlFr;
     LinearLayout body;
     TextView fb;
     Runnable afterPerm;
@@ -208,6 +210,9 @@ public class LessonActivity extends Activity {
         destroyRec();
         answered = false;
         fb = null;
+        mic = null;
+        tvEn = tvFr = null;
+        hlEn = hlFr = null;
         body.removeAllViews();
         Step s = steps.get(pos);
         header();
@@ -256,16 +261,51 @@ public class LessonActivity extends Activity {
         }
     }
 
+    static final int YEL_BG = 0xFFFFE74C, RED_BG = 0xFFFFCDD2, RED_FG = 0xFFB71C1C;
+
+    // surligne dans le texte affiché le mot que la voix est en train de lire
+    // (jaune pour l'anglais, rouge pour le français)
+    Speaker.Range hl(final TextView tv, final String full, final int offset, final int bg, final int fg) {
+        return new Speaker.Range() {
+            @Override
+            public void on(int st, int en, int total) {
+                if (tv == null) return;
+                if (st < 0 || total <= 0) {
+                    tv.setText(full);
+                    return;
+                }
+                int len = full.length();
+                int region = len - offset;
+                if (region <= 0) return;
+                int a = offset + (total == region ? st : Math.round(st * (float) region / total));
+                int b = offset + (total == region ? en : Math.round(en * (float) region / total));
+                a = Math.max(offset, Math.min(len - 1, a));
+                b = Math.max(a + 1, Math.min(len, b));
+                while (a > offset && !Character.isWhitespace(full.charAt(a - 1))) a--;
+                while (b < len && !Character.isWhitespace(full.charAt(b))) b++;
+                android.text.SpannableString ss = new android.text.SpannableString(full);
+                ss.setSpan(new android.text.style.BackgroundColorSpan(bg), a, b, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                ss.setSpan(new android.text.style.ForegroundColorSpan(fg), a, b, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                ss.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), a, b, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                tv.setText(ss);
+            }
+        };
+    }
+
     void showHead(final Step s) {
         body.addView(Ui.text(this, s.title, 24, Ui.BLUE, true));
-        TextView tv = Ui.text(this, "🧑‍🏫 " + s.sub, 16, Ui.DARK, false);
-        tv.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 14));
-        tv.setBackground(Ui.shape(this, 0xFFEFEAFB, 20));
-        body.addView(tv);
-        body.addView(Ui.btn(this, "🔊 Réécouter l'explication", Ui.BLUE, v -> sp.speakFr(s.sub, null)));
+        final String pre = "🧑‍🏫 ";
+        final String full = pre + s.sub;
+        final TextView tv = Ui.text(this, full, 16, Ui.DARK, false);
+        tv.setLineSpacing(0, 1.15f);
+        LinearLayout card = Ui.card(this, Ui.GOLD, 0xFFFFFBE6);
+        card.addView(tv);
+        body.addView(card);
+        final Speaker.Range r = hl(tv, full, pre.length(), RED_BG, RED_FG);
+        body.addView(Ui.btn(this, "🔊 Réécouter l'explication", Ui.BLUE, v -> sp.speakFr(s.sub, null, r)));
         body.addView(Ui.btn(this, "Commencer ➜", Ui.GREEN, v -> next()));
         h.postDelayed(() -> {
-            if (pos < steps.size() && steps.get(pos) == s) sp.speakFr(s.sub, null);
+            if (pos < steps.size() && steps.get(pos) == s) sp.speakFr(s.sub, null, r);
         }, 500);
     }
 
@@ -273,25 +313,33 @@ public class LessonActivity extends Activity {
         body.addView(new Art(this, true, Course.color(ci), Course.ICONS[ci], pos),
                 new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 130)));
         body.addView(Ui.text(this, "📖 Leçon", 14, Ui.BLUE, true));
-        body.addView(Ui.text(this, "🇬🇧 En anglais :", 13, Ui.GREY, false));
-        body.addView(Ui.text(this, shown(s.item), 32, Ui.BLUE, true));
-        body.addView(Ui.text(this, "🇫🇷 En français : " + s.item[1], 18, Ui.GREY, false));
-        fb = Ui.text(this, "Écoutez, puis appuyez sur 🎤 pour répéter.", 16, Color.DKGRAY, false);
+        LinearLayout lc = Ui.card(this, Ui.GOLD, Color.WHITE);
+        lc.addView(Ui.text(this, "🇬🇧 En anglais :", 13, Ui.GREY, false));
+        final String enTxt = shown(s.item);
+        final String frTxt = "🇫🇷 En français : " + s.item[1];
+        tvEn = Ui.text(this, enTxt, 32, Ui.BLUE, true);
+        tvFr = Ui.text(this, frTxt, 18, Ui.GREY, false);
+        lc.addView(tvEn);
+        lc.addView(tvFr);
+        body.addView(lc);
+        hlEn = hl(tvEn, enTxt, 0, YEL_BG, Ui.DARK);
+        hlFr = hl(tvFr, frTxt, "🇫🇷 En français : ".length(), RED_BG, RED_FG);
+        fb = Ui.text(this, "Listen, then tap 🎤 and repeat.\n(Écoutez, puis répétez.)", 16, Color.DKGRAY, false);
         body.addView(fb);
-        body.addView(Ui.btn(this, "🔊 Écouter", Ui.BLUE, new View.OnClickListener() {
+        body.addView(Ui.btn(this, "🔊 Listen", Ui.BLUE, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                sp.speakEn(say(s.item), false, null);
+                sp.speakEn(say(s.item), false, null, hlEn);
             }
         }));
-        body.addView(Ui.btn(this, "🧑‍🏫 Explication + prononciation", Ui.GREEN, v -> lessonSpeech(s.item)));
-        body.addView(Ui.btn(this, "🐢 Écouter lentement", Ui.GREY, new View.OnClickListener() {
+        body.addView(Ui.btn(this, "🧑‍🏫 Explanation + pronunciation", Ui.GREEN, v -> lessonSpeech(s.item)));
+        body.addView(Ui.btn(this, "🐢 Listen slowly", Ui.GREY, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                sp.speakEn(say(s.item), true, null);
+                sp.speakEn(say(s.item), true, null, hlEn);
             }
         }));
-        body.addView(Ui.btn(this, "🎤 Répéter", Ui.GREEN, new View.OnClickListener() {
+        body.addView(Ui.btn(this, "🎤 Repeat", Ui.GREEN, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 listen(s.item[0], new OnHeard() {
@@ -302,7 +350,7 @@ public class LessonActivity extends Activity {
                 });
             }
         }));
-        body.addView(Ui.btn(this, "Suivant ➜", Ui.ORANGE, new View.OnClickListener() {
+        body.addView(Ui.btn(this, "Next ➜", Ui.ORANGE, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 next();
@@ -317,45 +365,34 @@ public class LessonActivity extends Activity {
     }
 
     void lessonSpeech(final String[] it) {
-        String fr;
+        final String fr;
         if (it[1].startsWith("Lettre ")) {
             int d = it[1].indexOf("—");
-            String rest = d >= 0 ? it[1].substring(d + 1).trim() : "";
-            fr = "La lettre " + it[1].charAt(7) + ", comme dans " + rest + ".";
+            fr = "Lettre " + it[1].charAt(7) + ", comme " + (d >= 0 ? it[1].substring(d + 1).trim() : "") + ".";
         } else {
-            fr = "En français, cela veut dire : " + it[1] + ".";
+            fr = "En français : " + it[1] + ".";
         }
-        sp.speakFr(fr + " Voici la prononciation en anglais.", () ->
-                sp.speakEn(say(it), false, () -> sp.speakFr("À vous maintenant. Répétez.", null)));
+        sp.speakEn("Listen.", false, () ->
+                sp.speakEn(say(it), false, () ->
+                        sp.speakFr(fr, () ->
+                                sp.speakEn("Now you. Repeat after me.", false, null), hlFr), hlEn));
     }
 
     void teachFeedback(Check.Result r, final String[] it) {
         if (fb == null) return;
-        String t = "Vous avez dit : « " + (r.heard.isEmpty() ? "…" : r.heard) + " »\n";
+        String t = "You said: « " + (r.heard.isEmpty() ? "…" : r.heard) + " »\n";
         if (r.score >= 0.8) {
             fb.setTextColor(Ui.GREEN);
-            fb.setText(t + "✅ Excellent ! Bonne prononciation.");
-            sp.speakFr("Très bien. C'est correct.", null);
+            fb.setText(t + "✅ Excellent! Good pronunciation.\n(Bonne prononciation.)");
+            sp.speakEn("Excellent! Very good.", false, null);
         } else {
             fb.setTextColor(Ui.RED);
-            String m = r.missed.isEmpty() ? "" : "\nÀ retravailler : " + String.join(", ", r.missed);
-            fb.setText(t + "❌ Pas tout à fait." + m + "\nÉcoutez la bonne prononciation, puis répétez.");
-            sp.speakFr("Pas tout à fait. Écoutez bien.", new Runnable() {
-                @Override
-                public void run() {
-                    sp.speakEn(say(it), true, new Runnable() {
-                        @Override
-                        public void run() {
-                            sp.speakEn(say(it), false, new Runnable() {
-                                @Override
-                                public void run() {
-                                    sp.speakFr("À vous. Répétez.", null);
-                                }
-                            });
-                        }
-                    });
-                }
-            });
+            String m = r.missed.isEmpty() ? "" : "\nWork on: " + String.join(", ", r.missed);
+            fb.setText(t + "❌ Not quite." + m + "\nListen, then repeat. (Écoutez, puis répétez.)");
+            sp.speakEn("Not quite. Listen carefully.", false, () ->
+                    sp.speakEn(say(it), true, () ->
+                            sp.speakEn(say(it), false, () ->
+                                    sp.speakEn("Your turn. Repeat.", false, null), hlEn), hlEn));
         }
     }
 
@@ -369,7 +406,7 @@ public class LessonActivity extends Activity {
         body.addView(Ui.text(this, exam ? "📝 Examen" : "✏️ Interrogation", 14, Ui.ORANGE, true));
         fb = Ui.text(this, "", 16, Color.DKGRAY, false);
 
-        final Button nb = Ui.btn(this, "Suivant ➜", Ui.ORANGE, new View.OnClickListener() {
+        final Button nb = Ui.btn(this, "Next ➜", Ui.ORANGE, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (!answered) {
@@ -382,8 +419,8 @@ public class LessonActivity extends Activity {
 
         if (s.qtype == 4) {
             body.addView(Ui.text(this, "✍️ Dictée — écoutez, puis écrivez en anglais :", 16, Ui.GREY, false));
-            body.addView(Ui.btn(this, "🔊 Écouter", Ui.BLUE, v -> sp.speakEn(s.item[0], false, null)));
-            body.addView(Ui.btn(this, "🐢 Écouter lentement", Ui.GREY, v -> sp.speakEn(s.item[0], true, null)));
+            body.addView(Ui.btn(this, "🔊 Listen", Ui.BLUE, v -> sp.speakEn(s.item[0], false, null)));
+            body.addView(Ui.btn(this, "🐢 Listen slowly", Ui.GREY, v -> sp.speakEn(s.item[0], true, null)));
             final EditText et = new EditText(this);
             et.setHint("Écrivez ici");
             et.setSingleLine(true);
@@ -399,7 +436,7 @@ public class LessonActivity extends Activity {
                 score(ok, exam);
                 fb.setTextColor(ok ? Ui.GREEN : Ui.RED);
                 fb.setText(ok ? "✅ Bien écrit !" : "❌ Il fallait écrire : " + s.item[0]);
-                if (ok) sp.speakFr("Bien écrit.", null);
+                if (ok) sp.speakEn("Well written!", false, null);
                 else sp.speakEn(s.item[0], true, null);
             }));
             body.addView(nb);
@@ -478,16 +515,21 @@ public class LessonActivity extends Activity {
 
         if (s.qtype == 3) {
             body.addView(Ui.text(this, "🎤 Lisez à voix haute :", 16, Ui.GREY, false));
-            body.addView(Ui.text(this, shown(s.item), 30, Ui.BLUE, true));
-            body.addView(Ui.text(this, "= " + s.item[1], 17, Ui.GREY, false));
+            final String q3 = shown(s.item);
+            final TextView tv3 = Ui.text(this, q3, 30, Ui.BLUE, true);
+            LinearLayout c3 = Ui.card(this, Ui.GOLD, Color.WHITE);
+            c3.addView(tv3);
+            c3.addView(Ui.text(this, "= " + s.item[1], 17, Ui.GREY, false));
+            body.addView(c3);
+            final Speaker.Range h3 = hl(tv3, q3, 0, YEL_BG, Ui.DARK);
             body.addView(fb);
-            body.addView(Ui.btn(this, "🔊 Écouter le modèle", Ui.BLUE, new View.OnClickListener() {
+            body.addView(Ui.btn(this, "🔊 Listen to the model", Ui.BLUE, new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    sp.speakEn(say(s.item), false, null);
+                    sp.speakEn(say(s.item), false, null, h3);
                 }
             }));
-            body.addView(Ui.btn(this, "🎤 Parler", Ui.GREEN, new View.OnClickListener() {
+            body.addView(Ui.btn(this, "🎤 Speak", Ui.GREEN, new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     listen(s.item[0], new OnHeard() {
@@ -500,8 +542,8 @@ public class LessonActivity extends Activity {
                             }
                             if (fb == null) return;
                             fb.setTextColor(ok ? Ui.GREEN : Ui.RED);
-                            fb.setText("Vous avez dit : « " + (r.heard.isEmpty() ? "…" : r.heard) + " »\n"
-                                    + (ok ? "✅ Bien prononcé !" : "❌ À améliorer. Réessayez ou passez à la suite."));
+                            fb.setText("You said: « " + (r.heard.isEmpty() ? "…" : r.heard) + " »\n"
+                                    + (ok ? "✅ Well pronounced!" : "❌ Try again, or go to the next one. (À améliorer.)"));
                             if (!ok) sp.speakEn(say(s.item), true, null);
                         }
                     });
@@ -522,7 +564,7 @@ public class LessonActivity extends Activity {
         if (s.qtype == 0) body.addView(Ui.text(this, shown(s.item), 28, Ui.BLUE, true));
         if (s.qtype == 1) body.addView(Ui.text(this, s.item[1], 24, Ui.BLUE, true));
         if (s.qtype == 2) {
-            body.addView(Ui.btn(this, "🔊 Écouter", Ui.BLUE, new View.OnClickListener() {
+            body.addView(Ui.btn(this, "🔊 Listen", Ui.BLUE, new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     sp.speakEn(say(s.item), false, null);
@@ -553,7 +595,7 @@ public class LessonActivity extends Activity {
                     fb.setTextColor(ok ? Ui.GREEN : Ui.RED);
                     fb.setText(ok ? "✅ Bonne réponse !" : "❌ Réponse : " + s.options[s.correct]);
                     nb.setVisibility(View.VISIBLE);
-                    if (ok) sp.speakFr("Bonne réponse.", null);
+                    if (ok) sp.speakEn("Correct! Well done.", false, null);
                     else sp.speakEn(say(s.item), false, null);
                 }
             });
@@ -694,12 +736,12 @@ public class LessonActivity extends Activity {
             ask.run();
         }));
         if (o.canSlow) {
-            body.addView(Ui.btn(this, "🐢 Écouter lentement", Ui.GREY, v -> {
+            body.addView(Ui.btn(this, "🐢 Listen slowly", Ui.GREY, v -> {
                 destroyRec();
                 sp.speakEn(o.ask2en, true, null);
             }));
         }
-        body.addView(Ui.btn(this, "🎤 Répondre", Ui.GREEN, v -> micAnswer(s, o, exam, nb)));
+        body.addView(Ui.btn(this, "🎤 Answer", Ui.GREEN, v -> micAnswer(s, o, exam, nb)));
         final LinearLayout typed = new LinearLayout(this);
         typed.setOrientation(LinearLayout.VERTICAL);
         typed.setVisibility(View.GONE);
@@ -742,15 +784,15 @@ public class LessonActivity extends Activity {
             answered = true;
             score(ok, exam);
         }
-        nb.setText("Suivant ➜");
-        String heard = "Vous avez dit : « " + (r.heard.isEmpty() ? "…" : r.heard) + " »\n";
+        nb.setText("Next ➜");
+        String heard = "You said: « " + (r.heard.isEmpty() ? "…" : r.heard) + " »\n";
         if (ok) {
             fb.setTextColor(Ui.GREEN);
-            fb.setText(heard + "✅ Correct !" + (first ? "" : " (la première réponse est celle qui compte)"));
+            fb.setText(heard + "✅ Correct!" + (first ? "" : " (la première réponse est celle qui compte)"));
             sp.speakEn("Correct! Well done.", false, null);
         } else {
             fb.setTextColor(Ui.RED);
-            fb.setText(heard + "❌ Pas tout à fait. Réponse attendue : " + o.target
+            fb.setText(heard + "❌ Not quite. Expected answer: " + o.target
                     + "\nAppuyez sur 🎤 pour réessayer" + (first ? "." : " ou sur Suivant."));
             if (o.frAnswer) sp.speakEn("Not quite. The answer is:", false, () -> sp.speakFr(o.target, null));
             else sp.speakEn("Not quite. Listen:", false, () -> sp.speakEn(o.target, true, null));
@@ -843,6 +885,34 @@ public class LessonActivity extends Activity {
         listen(target, "en-US", cb);
     }
 
+    MicView mic;
+    OnHeard dlgCb;
+    String dlgTarget;
+    boolean dlgFr;
+    int retryBusy;
+
+    void micState(int st) {
+        if (mic != null) mic.setState(st);
+    }
+
+    void msg(String text, int color) {
+        if (fb == null) return;
+        fb.setTextColor(color);
+        fb.setText(text);
+    }
+
+    void attachMic() {
+        if (mic != null && mic.getParent() != null) return;
+        mic = new MicView(this);
+        android.view.ViewGroup g = body;
+        int idx = body.getChildCount();
+        if (fb != null && fb.getParent() instanceof android.view.ViewGroup) {
+            g = (android.view.ViewGroup) fb.getParent();
+            idx = g.indexOfChild(fb);
+        }
+        g.addView(mic, idx, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 110)));
+    }
+
     void listen(final String target, final String lang, final OnHeard cb) {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             afterPerm = new Runnable() {
@@ -854,52 +924,137 @@ public class LessonActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
             return;
         }
+        attachMic();
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            if (fb != null) fb.setText("La reconnaissance vocale n'est pas disponible sur cet appareil (installez ou activez Google). Utilisez le bouton ⌨️ pour écrire votre réponse.");
+            listenDialog(target, lang, cb);
             return;
         }
         sp.stop();
         destroyRec();
+        micState(MicView.LISTEN);
         rec = SpeechRecognizer.createSpeechRecognizer(this);
         rec.setRecognitionListener(new RecognitionListener() {
-            @Override public void onReadyForSpeech(android.os.Bundle p) { }
-            @Override public void onBeginningOfSpeech() { }
-            @Override public void onRmsChanged(float v) { }
+            @Override
+            public void onReadyForSpeech(android.os.Bundle p) {
+                micState(MicView.LISTEN);
+                msg("🎤 Speak now… (parlez maintenant)", Ui.BLUE);
+            }
+
+            @Override
+            public void onBeginningOfSpeech() {
+                micState(MicView.SPEAK);
+                msg("👂 I hear you… (je vous entends)", Ui.GREEN);
+            }
+
+            @Override
+            public void onRmsChanged(float v) {
+                if (mic != null) mic.level(v);
+            }
+
             @Override public void onBufferReceived(byte[] b) { }
-            @Override public void onEndOfSpeech() { }
-            @Override public void onPartialResults(android.os.Bundle p) { }
+
+            @Override
+            public void onEndOfSpeech() {
+                micState(MicView.LISTEN);
+                msg("⏳ Checking your pronunciation… (analyse)", Ui.BLUE);
+            }
+
+            @Override
+            public void onPartialResults(android.os.Bundle p) {
+                ArrayList<String> l = p.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                if (l != null && !l.isEmpty() && fb != null && !l.get(0).isEmpty())
+                    msg("👂 « " + l.get(0) + " »", Ui.GREEN);
+            }
+
             @Override public void onEvent(int t, android.os.Bundle p) { }
 
             @Override
             public void onError(int e) {
                 if (lb != null) lb.setVisibility(View.INVISIBLE);
-                if (fb == null) return;
-                fb.setTextColor(Ui.RED);
-                if (e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT
-                        || e == 12 || e == 13)
-                    fb.setText("Reconnaissance vocale indisponible hors ligne. Connectez-vous à internet, ou téléchargez la langue hors connexion dans les réglages vocaux de Google. Vous pouvez aussi écrire votre réponse avec le bouton ⌨️.");
-                else
-                    fb.setText("Je n'ai rien entendu. Appuyez sur 🎤 et parlez clairement.");
+                if (e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY && retryBusy < 1) {
+                    retryBusy++;
+                    destroyRec();
+                    h.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            listen(target, lang, cb);
+                        }
+                    }, 400);
+                    return;
+                }
+                retryBusy = 0;
+                if (e == SpeechRecognizer.ERROR_NO_MATCH) {
+                    micState(MicView.BAD);
+                    msg("❌ I didn't understand the sound. Speak louder and slower, then tap 🎤 again.\n(Son non compris : parlez plus fort et plus lentement.)", Ui.RED);
+                } else if (e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+                    micState(MicView.BAD);
+                    msg("🔇 I heard nothing. Tap 🎤 and speak. (Je n'ai rien entendu.)", Ui.RED);
+                } else if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
+                    micState(MicView.BAD);
+                    msg("Micro refusé : activez la permission Microphone dans les paramètres de l'application.", Ui.RED);
+                } else {
+                    // réseau, langue indisponible, service absent… : on passe par la fenêtre vocale Google
+                    destroyRec();
+                    listenDialog(target, lang, cb);
+                }
             }
 
             @Override
             public void onResults(android.os.Bundle res) {
+                retryBusy = 0;
                 if (lb != null) lb.setVisibility(View.INVISIBLE);
                 ArrayList<String> l = res.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                cb.run(Check.eval(target, l, lang.startsWith("fr")));
+                Check.Result r = Check.eval(target, l, lang.startsWith("fr"));
+                micState(r.score >= 0.7 ? MicView.GOOD : MicView.BAD);
+                cb.run(r);
             }
         });
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
+        i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
-        i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
-        if (fb != null) {
-            fb.setTextColor(Color.DKGRAY);
-            fb.setText("🎤 Je vous écoute… parlez maintenant.");
-        }
-        if (lb != null) lb.setVisibility(View.VISIBLE);
+        i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500);
+        // pas de EXTRA_PREFER_OFFLINE : sinon échec quand la langue hors ligne n'est pas installée
+        msg("🎤 Speak now… (parlez maintenant)", Ui.BLUE);
         rec.startListening(i);
+    }
+
+    // solution de secours : la fenêtre vocale de Google (fonctionne même quand le service intégré échoue)
+    void listenDialog(String target, String lang, OnHeard cb) {
+        dlgCb = cb;
+        dlgTarget = target;
+        dlgFr = lang.startsWith("fr");
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, dlgFr ? "Parlez en français" : "Speak English");
+        try {
+            startActivityForResult(i, 2);
+        } catch (Exception e) {
+            micState(MicView.BAD);
+            msg("Reconnaissance vocale indisponible. Vérifiez internet et que l'application Google est installée, ou utilisez le bouton ⌨️ pour écrire.", Ui.RED);
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int rc, int res, Intent data) {
+        super.onActivityResult(rc, res, data);
+        if (rc != 2) return;
+        OnHeard cb = dlgCb;
+        dlgCb = null;
+        ArrayList<String> l = data == null ? null : data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        if (res == RESULT_OK && l != null && !l.isEmpty() && cb != null) {
+            Check.Result r = Check.eval(dlgTarget, l, dlgFr);
+            micState(r.score >= 0.7 ? MicView.GOOD : MicView.BAD);
+            cb.run(r);
+        } else {
+            micState(MicView.BAD);
+            msg("🔇 I heard nothing. Tap 🎤 and try again. (Rien entendu, réessayez.)", Ui.RED);
+        }
     }
 
     @Override

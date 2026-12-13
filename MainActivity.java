@@ -126,6 +126,7 @@ public class MainActivity extends Activity {
         body.addView(head);
 
         body.addView(Ui.text(this, "Mes leçons", 28, Ui.DARK, true));
+        body.addView(Ui.btn(this, "📚 Liste de tous les chapitres", Ui.ORANGE, v -> showAllChapters()));
 
         int total = 0;
         int n = Course.list().size();
@@ -170,20 +171,50 @@ public class MainActivity extends Activity {
         grid.removeAllViews();
         List<Course.Chapter> chs = Course.list();
         String q = query.toLowerCase(Locale.ROOT).trim();
-        List<Integer> idx = new ArrayList<Integer>();
+        boolean any = false;
+        for (int sec = 0; sec < 2; sec++) {
+            int from = sec == 0 ? 0 : Course.CORE;
+            int to = sec == 0 ? Math.min(Course.CORE, chs.size()) : chs.size();
+            List<Integer> idx = new ArrayList<Integer>();
+            for (int i = from; i < to; i++) {
+                Course.Chapter c = chs.get(i);
+                if (q.isEmpty() || c.title.toLowerCase(Locale.ROOT).contains(q) || c.goal.toLowerCase(Locale.ROOT).contains(q)) idx.add(i);
+            }
+            if (idx.isEmpty()) continue;
+            any = true;
+            grid.addView(Ui.text(this, sec == 0 ? "📘 Cours de base" : "🎓 Approfondissement : rapports, administration, médecine", 17, Ui.DARK, true));
+            for (int k = 0; k < idx.size(); k += 2) {
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.addView(card(idx.get(k), chs.get(idx.get(k))), cardLp());
+                if (k + 1 < idx.size()) row.addView(card(idx.get(k + 1), chs.get(idx.get(k + 1))), cardLp());
+                else row.addView(new View(this), cardLp());
+                grid.addView(row);
+            }
+        }
+        if (!any) grid.addView(Ui.text(this, "Aucune leçon trouvée.", 15, Ui.GREY, false));
+    }
+
+    void showAllChapters() {
+        final List<Course.Chapter> chs = Course.list();
+        String[] items = new String[chs.size()];
         for (int i = 0; i < chs.size(); i++) {
-            Course.Chapter c = chs.get(i);
-            if (q.isEmpty() || c.title.toLowerCase(Locale.ROOT).contains(q) || c.goal.toLowerCase(Locale.ROOT).contains(q)) idx.add(i);
+            items[i] = (!Prefs.unlocked(this, i) ? "🔒 " : Prefs.done(this, i) ? "✔ " : "• ") + (i + 1) + ". " + chs.get(i).title
+                    + " — " + Prefs.progress(this, i) + " %";
         }
-        if (idx.isEmpty()) grid.addView(Ui.text(this, "Aucune leçon trouvée.", 15, Ui.GREY, false));
-        for (int k = 0; k < idx.size(); k += 2) {
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.addView(card(idx.get(k), chs.get(idx.get(k))), cardLp());
-            if (k + 1 < idx.size()) row.addView(card(idx.get(k + 1), chs.get(idx.get(k + 1))), cardLp());
-            else row.addView(new View(this), cardLp());
-            grid.addView(row);
-        }
+        new AlertDialog.Builder(this).setTitle("Tous les chapitres (" + chs.size() + ")")
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        if (!Prefs.unlocked(MainActivity.this, which)) {
+                            android.widget.Toast.makeText(MainActivity.this, Prefs.lockMsg(MainActivity.this, which), android.widget.Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        Intent in = new Intent(MainActivity.this, ChapterActivity.class);
+                        in.putExtra("ch", which);
+                        startActivity(in);
+                    }
+                }).setNegativeButton("Fermer", null).show();
     }
 
     LinearLayout.LayoutParams cardLp() {
@@ -199,6 +230,7 @@ public class MainActivity extends Activity {
         int pd = Ui.dp(this, 8);
         card.setPadding(pd, pd, pd, pd);
         card.setBackground(Ui.shape(this, Course.color(i), 24));
+        card.setElevation(Ui.dp(this, 5));
         card.addView(new Art(this, false, Course.color(i), Course.ICONS[i], i),
                 new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 108)));
         Bar bar = new Bar(this, Ui.DARK, 0x55FFFFFF);
@@ -233,11 +265,19 @@ public class MainActivity extends Activity {
         card.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                if (!Prefs.unlocked(MainActivity.this, i)) {
+                    android.widget.Toast.makeText(MainActivity.this, Prefs.lockMsg(MainActivity.this, i), android.widget.Toast.LENGTH_LONG).show();
+                    return;
+                }
                 Intent in = new Intent(MainActivity.this, ChapterActivity.class);
                 in.putExtra("ch", i);
                 startActivity(in);
             }
         });
+        if (!Prefs.unlocked(this, i)) {
+            card.setAlpha(0.55f);
+            t.setText("🔒 " + c.title);
+        }
         return card;
     }
 
@@ -255,15 +295,48 @@ public class MainActivity extends Activity {
     }
 
     void chooseVoice() {
-        String[] names = {"Homme adulte", "Garçon", "Femme adulte", "Fille"};
+        String[] names = Speaker.VOICE_NAMES;
         new AlertDialog.Builder(this).setTitle("Voix du professeur")
                 .setSingleChoiceItems(names, Prefs.voice(this), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
                         Prefs.setVoice(MainActivity.this, which);
                         sp.speakEn("Hello! I am your English teacher.", false, null);
+                        final int pick = which;
+                        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                String m = null;
+                                if (pick >= 4 && !sp.africanFound)
+                                    m = "Aucune voix à accent africain n'est installée sur ce téléphone.\n\nAppuyez sur « Installer la voix », puis choisissez English (Nigeria) et téléchargez-la. En attendant, l'anglais standard est utilisé.";
+                                else if (pick < 4 && !sp.exact)
+                                    m = (pick <= 1 ? "Aucune voix masculine anglaise" : "Aucune autre voix anglaise") + " n'est installée.\n\nAppuyez sur « Installer la voix », puis téléchargez une voix English.";
+                                if (m != null) offerVoiceInstall(m);
+                            }
+                        }, 600);
                     }
                 }).setPositiveButton("OK", null).show();
+    }
+
+    // ouvre directement l'écran Google pour télécharger les voix (Android ne permet pas l'installation silencieuse)
+    void offerVoiceInstall(String msg) {
+        new AlertDialog.Builder(this).setTitle("Voix manquante").setMessage(msg)
+                .setPositiveButton("Installer la voix", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        try {
+                            startActivity(new Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA));
+                        } catch (Exception e) {
+                            try {
+                                startActivity(new Intent("com.android.settings.TTS_SETTINGS"));
+                            } catch (Exception e2) {
+                                android.widget.Toast.makeText(MainActivity.this,
+                                        "Ouvrez Réglages > Synthèse vocale > Google > Installer les données vocales.",
+                                        android.widget.Toast.LENGTH_LONG).show();
+                            }
+                        }
+                    }
+                }).setNegativeButton("Plus tard", null).show();
     }
 
     void rename() {

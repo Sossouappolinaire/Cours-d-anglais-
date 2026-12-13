@@ -3,6 +3,8 @@ package com.sossou.anglais;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.view.View;
@@ -44,8 +46,10 @@ public class Bar extends View {
         cv.drawRoundRect(new RectF(0, 0, w, h), r, r, p);
         float fw = w * Math.max(0, Math.min(100, pct)) / 100f;
         if (fw > 0) {
-            p.setColor(fill);
-            cv.drawRoundRect(new RectF(0, 0, Math.max(fw, h), h), r, r, p);
+            float ew = Math.max(fw, h);
+            p.setShader(new LinearGradient(0, 0, ew, 0, fill, 0xFFFFC928, Shader.TileMode.CLAMP));
+            cv.drawRoundRect(new RectF(0, 0, ew, h), r, r, p);
+            p.setShader(null);
         }
     }
 }

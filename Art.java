@@ -29,6 +29,7 @@ public class Art extends View {
     public Art(Context c, boolean bg, int color, String emoji, int seed) {
         super(c);
         mode = 1;
+        setLayerType(LAYER_TYPE_SOFTWARE, null);
         this.bg = bg;
         this.color = color;
         this.emoji = emoji;
@@ -48,8 +49,10 @@ public class Art extends View {
     void card(Canvas cv, float w, float h) {
         p.setStyle(Paint.Style.FILL);
         if (bg) {
-            p.setColor(color);
+            p.setShader(new android.graphics.LinearGradient(0, 0, w, h, Ui.mix(color, Color.WHITE, 0.35f),
+                    Ui.mix(color, Color.BLACK, 0.12f), android.graphics.Shader.TileMode.CLAMP));
             cv.drawRoundRect(new RectF(0, 0, w, h), dp(24), dp(24), p);
+            p.setShader(null);
             Path pa = new Path();
             pa.addRoundRect(new RectF(0, 0, w, h), dp(24), dp(24), Path.Direction.CW);
             cv.clipPath(pa);
@@ -62,10 +65,26 @@ public class Art extends View {
             p.setColor(r.nextBoolean() ? 0x33000000 : 0x66FFFFFF);
             cv.drawRect(x + 2, y + 2, x + cell - 2, y + cell - 2, p);
         }
+        // reflet doux en haut, comme du verre
+        p.setShader(new android.graphics.LinearGradient(0, 0, 0, h * 0.5f, 0x55FFFFFF, 0x00FFFFFF,
+                android.graphics.Shader.TileMode.CLAMP));
+        cv.drawRect(0, 0, w, h * 0.5f, p);
+        p.setShader(null);
+        // disque blanc avec ombre portée, puis l'icône dessus
+        float cx = w / 2f, cy = h * 0.5f, rr = h * 0.36f;
+        p.setShadowLayer(dp(12), 0, dp(5), 0x66000000);
+        p.setColor(0xFFFFFFFF);
+        cv.drawCircle(cx, cy, rr, p);
+        p.clearShadowLayer();
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(dp(3));
+        p.setColor(0xFFFFC928);
+        cv.drawCircle(cx, cy, rr, p);
+        p.setStyle(Paint.Style.FILL);
         p.setTextAlign(Paint.Align.CENTER);
-        p.setTextSize(h * 0.55f);
+        p.setTextSize(h * 0.42f);
         p.setColor(Color.BLACK);
-        cv.drawText(emoji, w / 2f, h * 0.68f, p);
+        cv.drawText(emoji, cx, cy + h * 0.15f, p);
     }
 
     void wheel(Canvas cv, float w, float h) {
