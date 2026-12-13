@@ -207,7 +207,12 @@ public class MainActivity extends Activity {
                     @Override
                     public void onClick(DialogInterface d, int which) {
                         if (!Prefs.unlocked(MainActivity.this, which)) {
-                            android.widget.Toast.makeText(MainActivity.this, Prefs.lockMsg(MainActivity.this, which), android.widget.Toast.LENGTH_LONG).show();
+                            Prefs.askPin(MainActivity.this, () -> {
+                                build();
+                                Intent in2 = new Intent(MainActivity.this, ChapterActivity.class);
+                                in2.putExtra("ch", which);
+                                startActivity(in2);
+                            });
                             return;
                         }
                         Intent in = new Intent(MainActivity.this, ChapterActivity.class);
@@ -266,7 +271,12 @@ public class MainActivity extends Activity {
             @Override
             public void onClick(View v) {
                 if (!Prefs.unlocked(MainActivity.this, i)) {
-                    android.widget.Toast.makeText(MainActivity.this, Prefs.lockMsg(MainActivity.this, i), android.widget.Toast.LENGTH_LONG).show();
+                    Prefs.askPin(MainActivity.this, () -> {
+                        build();
+                        Intent in2 = new Intent(MainActivity.this, ChapterActivity.class);
+                        in2.putExtra("ch", i);
+                        startActivity(in2);
+                    });
                     return;
                 }
                 Intent in = new Intent(MainActivity.this, ChapterActivity.class);

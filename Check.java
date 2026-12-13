@@ -51,29 +51,54 @@ public class Check {
         return eval(target, heard, false);
     }
 
+    static String compact(String s) {
+        return s.replace(" ", "").replace("'", "");
+    }
+
+    static String stem(String w) {
+        w = w.replace("'", "");
+        if (w.length() > 3 && w.endsWith("s")) return w.substring(0, w.length() - 1);
+        return w;
+    }
+
+    // deux mots « assez proches » : accent, prononciation approximative ou petite erreur de la reconnaissance
+    static boolean close(String w, String x) {
+        if (w.equals(x) || stem(w).equals(stem(x))) return true;
+        int n = Math.max(w.length(), x.length());
+        int tol = n >= 8 ? 2 : n >= 4 ? 1 : 0;
+        if (n == 3 && w.charAt(0) == x.charAt(0) && w.length() == x.length()) tol = 1;
+        return tol > 0 && lev(w, x) <= tol;
+    }
+
     static Result eval(String target, List<String> heard, boolean fr) {
         Result best = null;
-        String[] tw = norm(target, fr).split(" ");
+        String nt = norm(target, fr);
+        String[] tw = nt.split(" ");
         if (heard != null) {
             for (String h : heard) {
-                Set<String> hw = new HashSet<String>(Arrays.asList(norm(h, fr).split(" ")));
+                String nh = norm(h, fr);
+                String[] hws = nh.split(" ");
                 Result r = new Result();
                 r.heard = h;
                 int ok = 0;
                 for (String w : tw) {
-                    boolean m = hw.contains(w);
-                    if (!m) {
-                        for (String x : hw) {
-                            if (w.length() >= 5 && lev(w, x) <= 1) {
-                                m = true;
-                                break;
-                            }
+                    boolean m = false;
+                    for (String x : hws) {
+                        if (close(w, x)) {
+                            m = true;
+                            break;
                         }
                     }
                     if (m) ok++;
                     else r.missed.add(w);
                 }
                 r.score = (double) ok / tw.length;
+                // mots collés ou séparés autrement (« ice cream » / « icecream »)
+                String ct = compact(nt), ch = compact(nh);
+                if (ct.length() >= 3 && lev(ct, ch) <= (ct.length() >= 8 ? 2 : 1)) {
+                    r.score = 1.0;
+                    r.missed.clear();
+                }
                 if (best == null || r.score > best.score) best = r;
             }
         }

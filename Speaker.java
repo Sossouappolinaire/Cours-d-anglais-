@@ -278,7 +278,7 @@ public class Speaker {
                 if (male) pitch = match == 2 ? 0.95f : match == 1 ? 0.88f : 0.7f;
                 else pitch = match == 2 ? 1.0f : match == 1 ? 1.05f : 1.3f;
                 if (child) pitch *= 1.3f;
-                float rate = slow ? 0.55f : 0.85f;
+                float rate = Math.max(0.3f, Math.min(2.5f, (slow ? 0.55f : 0.85f) * Prefs.speed(ctx)));
                 tts.setPitch(pitch);
                 tts.setSpeechRate(rate);
                 String id = "u" + (n++);
@@ -306,9 +306,10 @@ public class Speaker {
                 float pitch = (male && match < 2) ? 0.8f : 1.0f;
                 if (v == 1 || v == 3) pitch *= 1.25f;
                 tts.setPitch(pitch);
-                tts.setSpeechRate(0.95f);
+                float frRate = Math.max(0.3f, Math.min(2.5f, 0.95f * Prefs.speed(ctx)));
+                tts.setSpeechRate(frRate);
                 String id = "u" + (n++);
-                begin(text, 0.95f, hl, id);
+                begin(text, frRate, hl, id);
                 pending = done;
                 if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) fire();
             }

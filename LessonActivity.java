@@ -53,6 +53,8 @@ public class LessonActivity extends Activity {
     TextView fb;
     Runnable afterPerm;
     boolean answered;
+    int attempts;          // essais ratés sur la question en cours (2 chances)
+    int retryEmpty;        // relance automatique si rien n'a été compris
     Bar bar;
     ProgressBar lb;
     float lastPct;
@@ -209,8 +211,11 @@ public class LessonActivity extends Activity {
         sp.stop();
         destroyRec();
         answered = false;
+        attempts = 0;
+        retryEmpty = 0;
         fb = null;
         mic = null;
+        board = null;
         tvEn = tvFr = null;
         hlEn = hlFr = null;
         body.removeAllViews();
@@ -248,10 +253,40 @@ public class LessonActivity extends Activity {
         bar.animateTo(pct);
         lastPct = pct;
         body.addView(Ui.text(this, c.title + "  •  étape " + (pos + 1) + "/" + steps.size(), 13, Ui.GREY, false));
+        // réglage de la vitesse de la voix : 🐢 ralentir / 🐇 accélérer
+        LinearLayout spd = new LinearLayout(this);
+        spd.setOrientation(LinearLayout.HORIZONTAL);
+        spd.setGravity(Gravity.CENTER_VERTICAL);
+        final TextView lab = Ui.text(this, "🔊 Vitesse : " + Prefs.speedLabel(this), 14, Ui.DARK, true);
+        lab.setGravity(Gravity.CENTER);
+        TextView slower = Ui.text(this, "🐢 Plus lent", 14, Ui.DARK, true);
+        TextView faster = Ui.text(this, "Plus vite 🐇", 14, Ui.DARK, true);
+        int pd = Ui.dp(this, 10);
+        slower.setPadding(pd, pd, pd, pd);
+        faster.setPadding(pd, pd, pd, pd);
+        slower.setBackground(Ui.outline(this, Color.WHITE, 0xFFE4E2EE, 18));
+        faster.setBackground(Ui.outline(this, Color.WHITE, 0xFFE4E2EE, 18));
+        slower.setOnClickListener(v -> changeSpeed(-1, lab));
+        faster.setOnClickListener(v -> changeSpeed(1, lab));
+        spd.addView(slower);
+        spd.addView(lab, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        spd.addView(faster);
+        body.addView(spd);
         lb = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         lb.setIndeterminate(true);
         lb.setVisibility(View.INVISIBLE);
         body.addView(lb, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 6)));
+    }
+
+    void changeSpeed(int d, TextView lab) {
+        int i = Prefs.speedIdx(this) + d;
+        if (i < 0 || i >= Prefs.SPEEDS.length) {
+            android.widget.Toast.makeText(this, i < 0 ? "Vitesse minimale" : "Vitesse maximale", android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Prefs.setSpeedIdx(this, i);
+        lab.setText("🔊 Vitesse : " + Prefs.speedLabel(this));
+        sp.speakEn(d < 0 ? "I will speak more slowly." : "I will speak faster.", false, null);
     }
 
     void next() {
@@ -381,7 +416,7 @@ public class LessonActivity extends Activity {
     void teachFeedback(Check.Result r, final String[] it) {
         if (fb == null) return;
         String t = "You said: « " + (r.heard.isEmpty() ? "…" : r.heard) + " »\n";
-        if (r.score >= 0.8) {
+        if (r.score >= 0.6) {
             fb.setTextColor(Ui.GREEN);
             fb.setText(t + "✅ Excellent! Good pronunciation.\n(Bonne prononciation.)");
             sp.speakEn("Excellent! Very good.", false, null);
@@ -615,7 +650,7 @@ public class LessonActivity extends Activity {
         String title, sub;      // ce qui est affiché
         String target;          // réponse attendue
         String lang = "en-US";  // langue dans laquelle l'utilisateur répond
-        double min = 0.8;       // score minimal pour réussir
+        double min = 0.6;       // score minimal pour réussir
         boolean frAnswer;
         boolean canSlow;        // bouton « écouter lentement »
     }
@@ -668,7 +703,7 @@ public class LessonActivity extends Activity {
                 o.title = shown(it);
                 o.sub = "= " + it[1];
                 o.target = it[0];
-                o.min = 0.6;
+                o.min = 0.5;
                 o.canSlow = true;
                 break;
             case 4:
@@ -696,7 +731,7 @@ public class LessonActivity extends Activity {
                 o.title = s.sub;
                 o.sub = "= " + it[1] + "\nDites le mot manquant.";
                 o.target = right;
-                o.min = 0.99;
+                o.min = 0.5;
                 break;
             }
         }
@@ -779,21 +814,31 @@ public class LessonActivity extends Activity {
     void grade(final Step s, final Oral o, final boolean exam, final Button nb, Check.Result r) {
         if (!cur(s) || fb == null) return;
         boolean ok = r.score >= o.min;
-        boolean first = !answered;
-        if (first) {
-            answered = true;
-            score(ok, exam);
+        boolean counted = !answered;
+        boolean secondChance = false;
+        if (counted) {
+            if (ok || attempts >= 1) {
+                answered = true;
+                score(ok, exam);
+            } else {
+                attempts++;
+                secondChance = true;   // première tentative ratée : on ne note pas, on laisse réessayer
+            }
         }
         nb.setText("Next ➜");
         String heard = "You said: « " + (r.heard.isEmpty() ? "…" : r.heard) + " »\n";
         if (ok) {
             fb.setTextColor(Ui.GREEN);
-            fb.setText(heard + "✅ Correct!" + (first ? "" : " (la première réponse est celle qui compte)"));
+            fb.setText(heard + "✅ Correct!" + (counted ? "" : " (déjà noté)"));
             sp.speakEn("Correct! Well done.", false, null);
+        } else if (secondChance) {
+            fb.setTextColor(Color.rgb(224, 138, 0));
+            fb.setText(heard + "🙂 Presque ! Vous avez une 2e chance : appuyez sur 🎤 et répétez doucement.");
+            sp.speakEn("Almost. Try once more.", false, null);
         } else {
             fb.setTextColor(Ui.RED);
             fb.setText(heard + "❌ Not quite. Expected answer: " + o.target
-                    + "\nAppuyez sur 🎤 pour réessayer" + (first ? "." : " ou sur Suivant."));
+                    + "\nAppuyez sur 🎤 pour vous entraîner ou sur Suivant.");
             if (o.frAnswer) sp.speakEn("Not quite. The answer is:", false, () -> sp.speakFr(o.target, null));
             else sp.speakEn("Not quite. Listen:", false, () -> sp.speakEn(o.target, true, null));
         }
@@ -886,6 +931,7 @@ public class LessonActivity extends Activity {
     }
 
     MicView mic;
+    TextView board;   // petit tableau noir : ce que l'appli entend vraiment
     OnHeard dlgCb;
     String dlgTarget;
     boolean dlgFr;
@@ -911,6 +957,36 @@ public class LessonActivity extends Activity {
             idx = g.indexOfChild(fb);
         }
         g.addView(mic, idx, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 110)));
+        board = new TextView(this);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xFF1F2623);
+        bg.setCornerRadius(Ui.dp(this, 10));
+        bg.setStroke(Ui.dp(this, 5), 0xFF9A6B3A);   // cadre en bois
+        board.setBackground(bg);
+        board.setTextColor(Color.WHITE);
+        board.setTypeface(android.graphics.Typeface.create("casual", android.graphics.Typeface.NORMAL));
+        board.setTextSize(26);
+        board.setGravity(Gravity.CENTER);
+        board.setMinHeight(Ui.dp(this, 90));
+        int pd = Ui.dp(this, 14);
+        board.setPadding(pd, pd, pd, pd);
+        board.setText("✍️ Ici s'écrit ce que j'entends");
+        board.setTextColor(0x88FFFFFF);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        bl.setMargins(0, Ui.dp(this, 6), 0, Ui.dp(this, 6));
+        g.addView(board, idx + 1, bl);
+    }
+
+    // écrit à la craie blanche ce que la reconnaissance a entendu
+    void chalk(String t) {
+        if (board == null) return;
+        if (t == null || t.trim().isEmpty()) {
+            board.setTextColor(0x88FFFFFF);
+            board.setText("… (rien entendu)");
+        } else {
+            board.setTextColor(Color.WHITE);
+            board.setText(t.trim());
+        }
     }
 
     void listen(final String target, final String lang, final OnHeard cb) {
@@ -933,11 +1009,16 @@ public class LessonActivity extends Activity {
         destroyRec();
         micState(MicView.LISTEN);
         rec = SpeechRecognizer.createSpeechRecognizer(this);
+        final boolean[] early = {false};
         rec.setRecognitionListener(new RecognitionListener() {
             @Override
             public void onReadyForSpeech(android.os.Bundle p) {
                 micState(MicView.LISTEN);
                 msg("🎤 Speak now… (parlez maintenant)", Ui.BLUE);
+                if (board != null) {
+                    board.setTextColor(0x88FFFFFF);
+                    board.setText("✍️ Ici s'écrit ce que j'entends");
+                }
             }
 
             @Override
@@ -964,6 +1045,17 @@ public class LessonActivity extends Activity {
                 ArrayList<String> l = p.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                 if (l != null && !l.isEmpty() && fb != null && !l.get(0).isEmpty())
                     msg("👂 « " + l.get(0) + " »", Ui.GREEN);
+                if (l != null && !l.isEmpty()) chalk(l.get(0));
+                // réponse déjà bonne : on n'attend pas la fin du silence
+                if (!early[0] && l != null && !l.isEmpty()
+                        && Check.eval(target, l, lang.startsWith("fr")).score >= 0.95) {
+                    early[0] = true;
+                    try {
+                        if (rec != null) rec.stopListening();
+                    } catch (Exception ex) {
+                        // ignoré
+                    }
+                }
             }
 
             @Override public void onEvent(int t, android.os.Bundle p) { }
@@ -983,10 +1075,26 @@ public class LessonActivity extends Activity {
                     return;
                 }
                 retryBusy = 0;
+                if ((e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) && retryEmpty < 1) {
+                    // rien compris : on relance tout de suite l'écoute une fois, sans pénaliser
+                    retryEmpty++;
+                    destroyRec();
+                    msg("🔁 Je réécoute… parlez maintenant. (I'm listening again)", Ui.BLUE);
+                    h.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            listen(target, lang, cb);
+                        }
+                    }, 250);
+                    return;
+                }
+                retryEmpty = 0;
                 if (e == SpeechRecognizer.ERROR_NO_MATCH) {
+                    chalk("");
                     micState(MicView.BAD);
                     msg("❌ I didn't understand the sound. Speak louder and slower, then tap 🎤 again.\n(Son non compris : parlez plus fort et plus lentement.)", Ui.RED);
                 } else if (e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+                    chalk("");
                     micState(MicView.BAD);
                     msg("🔇 I heard nothing. Tap 🎤 and speak. (Je n'ai rien entendu.)", Ui.RED);
                 } else if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
@@ -1002,10 +1110,12 @@ public class LessonActivity extends Activity {
             @Override
             public void onResults(android.os.Bundle res) {
                 retryBusy = 0;
+                retryEmpty = 0;
                 if (lb != null) lb.setVisibility(View.INVISIBLE);
                 ArrayList<String> l = res.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                chalk(l == null || l.isEmpty() ? "" : l.get(0));
                 Check.Result r = Check.eval(target, l, lang.startsWith("fr"));
-                micState(r.score >= 0.7 ? MicView.GOOD : MicView.BAD);
+                micState(r.score >= 0.6 ? MicView.GOOD : MicView.BAD);
                 cb.run(r);
             }
         });
@@ -1016,7 +1126,13 @@ public class LessonActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 900);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 700);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 8);
+        // aide la reconnaissance : on lui indique la phrase attendue (Android 13+, ignoré avant)
+        ArrayList<String> bias = new ArrayList<String>();
+        bias.add(target);
+        i.putExtra("android.speech.extra.BIASING_STRINGS", bias);
         // pas de EXTRA_PREFER_OFFLINE : sinon échec quand la langue hors ligne n'est pas installée
         msg("🎤 Speak now… (parlez maintenant)", Ui.BLUE);
         rec.startListening(i);
@@ -1048,8 +1164,9 @@ public class LessonActivity extends Activity {
         dlgCb = null;
         ArrayList<String> l = data == null ? null : data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
         if (res == RESULT_OK && l != null && !l.isEmpty() && cb != null) {
+            chalk(l.get(0));
             Check.Result r = Check.eval(dlgTarget, l, dlgFr);
-            micState(r.score >= 0.7 ? MicView.GOOD : MicView.BAD);
+            micState(r.score >= 0.6 ? MicView.GOOD : MicView.BAD);
             cb.run(r);
         } else {
             micState(MicView.BAD);
